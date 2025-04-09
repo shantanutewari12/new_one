@@ -28,20 +28,19 @@ function PaginationItem({ ...props }: React.ComponentProps<"li">) {
 
 type PaginationLinkProps = {
     isActive?: boolean;
+    isDisabled?: boolean;
 } & Pick<React.ComponentProps<typeof Button>, "size"> &
     React.ComponentProps<"a">;
 
-function PaginationLink({ className, isActive, size = "icon", ...props }: PaginationLinkProps) {
+function PaginationLink({ className, isActive, size = "icon", isDisabled = false, ...props }: PaginationLinkProps) {
     return (
         <a
             aria-current={isActive ? "page" : undefined}
             data-slot="pagination-link"
             data-active={isActive}
             className={cn(
-                buttonVariants({
-                    variant: isActive ? "outline" : "ghost",
-                    size,
-                }),
+                buttonVariants({ variant: isActive ? "outline" : "ghost", size }),
+                isDisabled && "pointer-events-none opacity-50",
                 className
             )}
             {...props}

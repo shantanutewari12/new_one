@@ -5,16 +5,15 @@ import {
     SidebarGroupLabel,
     SidebarMenu,
 } from "@/components/ui/sidebar";
-import { HiOutlineFolderOpen } from "react-icons/hi2";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import NavItem from "./nav-item";
-import { UsersRound } from "lucide-react";
+import { FileText, UsersRound } from "lucide-react";
 
 const home = {
     title: "Home",
     items: [
         { icon: <UsersRound />, title: "Patients", url: "/admin/patients" },
-        { icon: <HiOutlineFolderOpen />, title: "Consulations", url: "/admin/consulations" },
+        { icon: <FileText />, title: "Consultations", url: "/admin/consultations" },
     ],
 };
 
