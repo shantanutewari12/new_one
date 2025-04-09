@@ -9,12 +9,6 @@ import { useGetPatientById } from "@/hooks/api";
 import { use } from "react";
 import DataWrapper from "@/components/data-wrapper";
 
-const breadcrumps = [
-    { label: "Home", href: "#" },
-    { label: "Patients", href: "/admin/patients" },
-    { label: "Patient Details" },
-];
-
 export default function PatientDetailsPage({ params }: { params: Promise<{ patientId: string }> }) {
     const { patientId } = use(params);
 
