@@ -13,9 +13,6 @@ export default auth(async function middleware(req) {
     const { nextUrl } = req;
     const isLoggedIn = !!req.auth;
 
-    const searchParams = nextUrl.searchParams.toString();
-    const path = `${nextUrl.pathname}${searchParams.length > 0 ? `?${searchParams}` : ""}`;
-
     //  check if the request is an API route
     const isApiAuthRoute = CONFIG.apiAuthPrefix.some((prefix) => nextUrl.pathname.startsWith(prefix));
     if (isApiAuthRoute) return NextResponse.next();

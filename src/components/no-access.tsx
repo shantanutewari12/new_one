@@ -1,3 +1,7 @@
+import { Button } from "@/components/ui/button";
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
+
 export default function NoAccess() {
     return (
         <div className="flex flex-col items-center justify-center min-h-screen p-4">
@@ -8,6 +12,11 @@ export default function NoAccess() {
                     You don&apos;t have permission to access this page. Please contact your administrator if you believe
                     this is a mistake.
                 </p>
+                <Button variant="outline" asChild>
+                    <Link href="/">
+                        <ArrowLeft /> Go to Home
+                    </Link>
+                </Button>
             </div>
         </div>
     );

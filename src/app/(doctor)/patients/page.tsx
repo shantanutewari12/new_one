@@ -1,12 +1,16 @@
 import Header from "@/components/header";
 import Data from "./_components/data";
 import { getCurrentUser } from "@/server/actions";
+import NoAccess from "@/components/no-access";
+import { UserRole } from "@/server";
 
 const breadcrumps = [{ label: "Home", href: "#" }, { label: "Patients" }];
 
 export default async function PatientsPage() {
     const user = await getCurrentUser();
     if (!user) return null;
+
+    if (user.details?.role_name !== UserRole.DOCTOR) return <NoAccess />;
 
     const doctorId = user.doctorId;
     if (!doctorId) return null;
