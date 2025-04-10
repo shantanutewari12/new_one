@@ -30,7 +30,7 @@ export default auth(async function middleware(req) {
     }
 
     if (!isLoggedIn) {
-        return NextResponse.redirect(new URL("/auth/login?callbackUrl=" + encodeURIComponent(path), req.url));
+        return NextResponse.redirect(new URL("/auth/login", req.url));
     }
 });
 

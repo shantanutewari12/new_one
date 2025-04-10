@@ -6,7 +6,6 @@ import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { handleLogin } from "@/server/actions";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -20,9 +19,6 @@ const LoginSchema = z.object({
 type TLoginSchema = z.infer<typeof LoginSchema>;
 
 export default function LoginForm({ role }: { role: "admin" | "doctor" }) {
-    const searchParams = useSearchParams();
-    const callbackUrl = searchParams.get("callbackUrl");
-
     const [isPending, startTransition] = useTransition();
 
     const form = useForm<TLoginSchema>({
@@ -35,7 +31,7 @@ export default function LoginForm({ role }: { role: "admin" | "doctor" }) {
 
     function onSubmit(values: TLoginSchema) {
         startTransition(() => {
-            handleLogin({ role, ...values }, callbackUrl)
+            handleLogin({ role, ...values })
                 .then((res) => {
                     if (res?.error) {
                         toast.error(res.error);
