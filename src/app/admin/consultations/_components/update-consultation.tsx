@@ -138,7 +138,7 @@ export default function UpdateConsultation({
                                             Doctor <span className="text-red-500">*</span>
                                         </FormLabel>
                                         <Select
-                                            disabled={isPending}
+                                            disabled={isPending || isDoctorsLoading}
                                             onValueChange={field.onChange}
                                             defaultValue={field.value}
                                         >
