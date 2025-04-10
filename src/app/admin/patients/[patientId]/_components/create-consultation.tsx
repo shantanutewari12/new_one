@@ -17,12 +17,6 @@ import { useCreateConsultation, useGetAllDoctors, useGetPatientById } from "@/ho
 import { toast } from "sonner";
 import { format, parse } from "date-fns";
 
-const doctorOptions = [
-    { label: "Dr. John Doe", value: "1" },
-    { label: "Dr. Jane Smith", value: "2" },
-    { label: "Dr. Michael Brown", value: "3" },
-];
-
 export default function CreateConsulation({ patientId }: { patientId: number }) {
     const [isOpen, setIsOpen] = useState(false);
 

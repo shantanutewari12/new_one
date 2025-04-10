@@ -18,12 +18,6 @@ import { format, parse } from "date-fns";
 import { useGetAllDoctors, useUpdateConsultation } from "@/hooks/api";
 import { toast } from "sonner";
 
-const doctorOptions = [
-    { label: "Dr. John Doe", value: "1" },
-    { label: "Dr. Jane Smith", value: "2" },
-    { label: "Dr. Michael Brown", value: "3" },
-];
-
 type UpdateConsultationProps = {
     isOpen: boolean;
     onClose(): void;
