@@ -16,6 +16,7 @@ export default function Data({ doctorId }: { doctorId: number }) {
 
     const [actionState, setActionState] = useState<{
         type: "update-details";
+        consultationId?: number;
         details: NonNullable<typeof data>[number];
     } | null>(null);
 
@@ -65,7 +66,13 @@ export default function Data({ doctorId }: { doctorId: number }) {
                                     </TableCell>
                                     <TableCell className="py-2 text-right">
                                         <Button
-                                            onClick={() => setActionState({ type: "update-details", details })}
+                                            onClick={() =>
+                                                setActionState({
+                                                    type: "update-details",
+                                                    details,
+                                                    consultationId: details.consultation.consultation_id,
+                                                })
+                                            }
                                             variant="ghost"
                                             size="icon"
                                         >
@@ -79,7 +86,11 @@ export default function Data({ doctorId }: { doctorId: number }) {
                 </DataWrapper>
             </div>
 
-            <UpdatePrescription isOpen={actionState?.type === "update-details"} onClose={() => setActionState(null)} />
+            <UpdatePrescription
+                consultationId={actionState?.consultationId}
+                isOpen={actionState?.type === "update-details"}
+                onClose={() => setActionState(null)}
+            />
         </>
     );
 }

@@ -5,12 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Plus, Eye } from "lucide-react";
 import { useState } from "react";
 import Prescriptions from "./prescriptions";
-import AddPrescription from "./add-prescription";
 import { useGetConsultationsByPatientId } from "@/hooks/api";
 import DataWrapper from "@/components/data-wrapper";
 import { format } from "date-fns";
 import { useGetPrescriptionsByPatientId } from "@/hooks/api/prescriptions";
 import { Skeleton } from "@/components/ui/skeleton";
+import AddPrescription from "@/components/prescriptions/add-prescription";
 
 export default function Consultations({ patientId }: { patientId: number | undefined }) {
     const [isOpen, setIsOpen] = useState(false);
@@ -29,6 +29,15 @@ export default function Consultations({ patientId }: { patientId: number | undef
     const handleClosePrescription = () => {
         setSelectedConsultationId(null);
         setIsOpen(false);
+    };
+
+    const handleOpenAddPrescription = (consultationId: number) => {
+        setSelectedConsultationId(consultationId);
+        setIsAddPrescriptionOpen(true);
+    };
+
+    const handleCloseAddPrescription = () => {
+        setIsAddPrescriptionOpen(false);
     };
 
     function hasPrescription(consultationId: number) {
@@ -73,7 +82,7 @@ export default function Consultations({ patientId }: { patientId: number | undef
                                         </Button>
                                     ) : (
                                         <Button
-                                            onClick={() => setIsAddPrescriptionOpen(true)}
+                                            onClick={() => handleOpenAddPrescription(details.id)}
                                             size="sm"
                                             variant="default"
                                             className="w-40"
@@ -90,7 +99,11 @@ export default function Consultations({ patientId }: { patientId: number | undef
             </DataWrapper>
 
             <Prescriptions isOpen={isOpen} onClose={handleClosePrescription} consultationId={selectedConsultationId} />
-            <AddPrescription isOpen={isAddPrescriptionOpen} onClose={setIsAddPrescriptionOpen} />
+            <AddPrescription
+                isOpen={isAddPrescriptionOpen}
+                onClose={handleCloseAddPrescription}
+                consultationId={selectedConsultationId}
+            />
         </div>
     );
 }

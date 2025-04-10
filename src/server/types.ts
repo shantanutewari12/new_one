@@ -135,37 +135,24 @@ type PrescriptionDetails = {
     conditions: string | null;
 };
 
-// {
-//     "consultation": {
-//         "id": 118,
-//         "patient_id": 47,
-//         "full_name": "Sophia",
-//         "age": null,
-//         "address": null,
-//         "phone_number": "",
-//         "date_time": "2025-04-25T16:23:00.000Z",
-//         "doctor_id": 14,
-//         "doctor_name": "Dr. John",
-//         "condition_description": "Bipolar Disorder 123",
-//         "Date": "2025-04-23T00:00:00.000Z",
-//         "Time": "16:20:00",
-//         "status": null
-//     },
-//     "prescriptions": [
-//         {
-//             "prescription_id": 346,
-//             "dosage": "100",
-//             "time_to_take": "Before Meal",
-//             "quantity": 1,
-//             "number_of_days": 0,
-//             "unit": "mg",
-//             "meal_type": "Breakfast",
-//             "medicine_id": 14,
-//             "medicine_name": "Epidiolex"
-//         },
+type MedicineDetails = {
+    medicine_id: number;
+    name: string;
+    type: string;
+    manufacturer: string;
+    description: string;
+    price: string;
+    available_quantity: number;
+    created_at: string;
+    updated_at: string;
+};
 
-//     ]
-// }
+type CreatePrescriptionResponse = {
+    message: string;
+    prescriptions: {
+        prescription_id: number;
+    }[];
+};
 
 export type ApiResponse = {
     auth: {
@@ -229,5 +216,9 @@ export type ApiResponse = {
                 medicine_name: string;
             }[];
         };
+        createPrescription: CreatePrescriptionResponse;
+    };
+    medicines: {
+        getAll: MedicineDetails[];
     };
 };

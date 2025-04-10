@@ -3,15 +3,16 @@ import { Calendar, Clock, Pencil, Plus, Trash } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import AddMedicine from "./add-medicine";
 import { useState } from "react";
+import AddMedicine from "./add-medicine";
 
 type AddPrescriptionProps = {
     isOpen: boolean;
     onClose(open: boolean): void;
+    consultationId?: number | null;
 };
 
-export default function AddPrescription({ isOpen, onClose }: AddPrescriptionProps) {
+export default function AddPrescription({ isOpen, onClose, consultationId }: AddPrescriptionProps) {
     const [isAddMedicineOpen, setIsAddMedicineOpen] = useState(false);
     const handleClose = () => {
         onClose(false);
@@ -120,7 +121,7 @@ export default function AddPrescription({ isOpen, onClose }: AddPrescriptionProp
                     </div>
                 </DialogContent>
             </Dialog>
-            <AddMedicine isOpen={isAddMedicineOpen} onClose={setIsAddMedicineOpen} />
+            <AddMedicine isOpen={isAddMedicineOpen} onClose={setIsAddMedicineOpen} consultationId={consultationId} />
         </>
     );
 }

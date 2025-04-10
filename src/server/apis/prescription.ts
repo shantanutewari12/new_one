@@ -1,6 +1,6 @@
 "use server";
 
-import { getApi } from "@/lib/api-utils";
+import { getApi, postApi } from "@/lib/api-utils";
 import { apiEndpoints } from "../config";
 import type { ApiResponse } from "../types";
 
@@ -15,5 +15,32 @@ export const getPrescriptionsByDoctorId = async (doctorId: number) => {
 export const getPrescriptionsByConsultationId = async (consultationId: number) => {
     return await getApi<ApiResponse["prescriptions"]["byConsultationId"]>(
         apiEndpoints.prescriptions.byConsultationId(consultationId)
+    );
+};
+
+export const createPrescription = async (data: {
+    consultationId: number;
+    prescriptionDetails: {
+        medicineId: number;
+        dosage: string;
+        timeToTake: string;
+        quantity: number;
+        unit: string;
+        mealType: string;
+    }[];
+}) => {
+    const payload = data.prescriptionDetails.map((detail) => ({
+        consultation_id: data.consultationId,
+        medicine_id: detail.medicineId,
+        dosage: detail.dosage,
+        time_to_take: detail.timeToTake,
+        quantity: detail.quantity,
+        unit: detail.unit,
+        meal_type: detail.mealType,
+    }));
+
+    return await postApi<ApiResponse["prescriptions"]["createPrescription"], typeof payload>(
+        apiEndpoints.prescriptions.createPrescription,
+        payload
     );
 };

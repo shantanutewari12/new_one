@@ -1,5 +1,5 @@
 import { queryKeys } from "@/lib/react-query/query-keys";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/server";
 
 export const useGetPrescriptionsByPatientId = (patientId?: number | null) => {
@@ -23,5 +23,15 @@ export const useGetPrescriptionsByConsultationId = (consultationId?: number | nu
         queryKey: queryKeys.prescriptions.byConsultationId(consultationId),
         queryFn: () => api.prescriptions.getPrescriptionsByConsultationId(consultationId!),
         enabled: !!consultationId,
+    });
+};
+
+export const useCreatePrescription = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: api.prescriptions.createPrescription,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: queryKeys.prescriptions.all });
+        },
     });
 };
