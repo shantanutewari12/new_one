@@ -28,4 +28,9 @@ export const queryKeys = {
     medicines: {
         all: ["medicines"] as const,
     },
+    medicationTracking: {
+        all: ["medicationTracking"] as const,
+        byPatientId: (patientId?: number | null) =>
+            [...queryKeys.medicationTracking.all, "byPatientId", patientId] as const,
+    },
 } as const;

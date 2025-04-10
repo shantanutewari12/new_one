@@ -45,7 +45,7 @@ export default function Data({ consultationId }: { consultationId: number }) {
                     <div className="grid grid-cols-2 gap-y-3 gap-x-6">
                         {[
                             { label: "Age", value: data?.age, icon: CalendarClock },
-                            { label: "Phone Number", value: data?.phone_number, icon: Phone },
+                            { label: "Phone Number", value: data?.phoneNumber, icon: Phone },
                             { label: "Gender", value: "-", icon: User2 },
                             {
                                 label: "Last Visit",

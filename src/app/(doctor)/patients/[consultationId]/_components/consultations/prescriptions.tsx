@@ -1,12 +1,13 @@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Calendar, CircleCheckBig, CircleX, Clock } from "lucide-react";
+import { Calendar, CircleCheckBig, CircleX, Clock, Circle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useGetPrescriptionsByConsultationId } from "@/hooks/api/prescriptions";
 import DataWrapper from "@/components/data-wrapper";
 import { format } from "date-fns";
+import { useGetMedicationTrackingByPatientId } from "@/hooks/api";
 
 type PrescriptionsProps = {
     isOpen: boolean;
@@ -14,8 +15,16 @@ type PrescriptionsProps = {
     consultationId?: number | null;
 };
 
+type MedicineStatus = "Taken" | "Missed" | "Pending";
+
 export default function Prescriptions({ isOpen, onClose, consultationId }: PrescriptionsProps) {
     const { data, isLoading, isError } = useGetPrescriptionsByConsultationId(consultationId);
+    const {
+        data: medicationTrackingData,
+        isLoading: medicationTrackingLoading,
+        isError: medicationTrackingError,
+    } = useGetMedicationTrackingByPatientId(data?.consultation.patient_id);
+
     const handleClose = () => {
         onClose(false);
     };
@@ -54,6 +63,61 @@ export default function Prescriptions({ isOpen, onClose, consultationId }: Presc
         }
 
         return Array.from(medicineMap.values());
+    }
+
+    function getMedicationTracking(trackingData: NonNullable<typeof medicationTrackingData>["tracking"]) {
+        type TimeKey = "morning" | "afternoon" | "night";
+
+        type MedicineEntry = {
+            name: string;
+            morning: MedicineStatus | null;
+            afternoon: MedicineStatus | null;
+            night: MedicineStatus | null;
+        };
+        type GroupedData = {
+            [date: string]: {
+                [medicineName: string]: MedicineEntry;
+            };
+        };
+
+        const timeMap: Record<string, TimeKey> = {
+            Breakfast: "morning",
+            Lunch: "afternoon",
+            Dinner: "night",
+        };
+
+        const groupedData: GroupedData = {};
+
+        trackingData.forEach((entry) => {
+            const rawDate = entry.medication_date;
+            if (!rawDate) return;
+
+            const date = new Date(rawDate).toISOString().split("T")[0];
+
+            if (!groupedData[date]) {
+                groupedData[date] = {};
+            }
+
+            const medName = entry.medicine_name;
+            if (!groupedData[date][medName]) {
+                groupedData[date][medName] = {
+                    name: medName,
+                    morning: null,
+                    afternoon: null,
+                    night: null,
+                };
+            }
+
+            const timeKey = timeMap[entry.meal_type];
+            if (timeKey && entry.status) {
+                groupedData[date][medName][timeKey] = entry.status as MedicineStatus;
+            }
+        });
+
+        return Object.entries(groupedData).map(([date, medicinesMap]) => ({
+            date,
+            medicines: Object.values(medicinesMap),
+        }));
     }
 
     return (
@@ -151,99 +215,108 @@ export default function Prescriptions({ isOpen, onClose, consultationId }: Presc
                                         </AccordionItem>
                                     </Accordion>
 
-                                    {false && (
+                                    <DataWrapper
+                                        data={medicationTrackingData?.tracking}
+                                        isLoading={medicationTrackingLoading}
+                                        isError={medicationTrackingError}
+                                        noDataText="No medication tracking data available"
+                                        errorText="Failed to load medication tracking data"
+                                    >
                                         <Accordion type="multiple" className="mt-4 w-full flex flex-col gap-4">
-                                            {Array.from({ length: 10 }).map((_, index) => (
-                                                <AccordionItem
-                                                    value={index.toString()}
-                                                    key={index}
-                                                    className="rounded-lg border bg-background px-4 py-1"
-                                                >
-                                                    <AccordionTrigger className="py-2 leading-6 hover:no-underline group">
-                                                        <div className="flex-1 flex items-center justify-between gap-6 h-9">
-                                                            <div className="flex items-center gap-2">
-                                                                <Calendar className="size-4 text-muted-foreground/75" />{" "}
-                                                                02 Mar 2025
-                                                            </div>
+                                            {getMedicationTracking(medicationTrackingData?.tracking || []).map(
+                                                (details, index) => (
+                                                    <AccordionItem
+                                                        value={details.date.toString()}
+                                                        key={index}
+                                                        className="rounded-lg border bg-background px-4 py-1"
+                                                    >
+                                                        <AccordionTrigger className="py-2 leading-6 hover:no-underline group">
+                                                            <div className="flex-1 flex items-center justify-between gap-6 h-9">
+                                                                <div className="flex items-center gap-2">
+                                                                    <Calendar className="size-4 text-muted-foreground/75" />
+                                                                    {details.date
+                                                                        ? format(details.date, "dd MMM yyyy")
+                                                                        : ""}
+                                                                </div>
 
-                                                            <div className="flex-1 flex items-center justify-end transition-all ease-in-out duration-200 group-data-[state=open]:opacity-0 group-data-[state=open]:pointer-events-none group-data-[state=open]:translate-y-6">
-                                                                <div className="w-44 pl-3.5">
-                                                                    <PrescriptionStatus status="taken" />
-                                                                </div>
-                                                                <div className="w-44 pl-3.5">
-                                                                    <PrescriptionStatus status="pending" />
-                                                                </div>
-                                                                <div className="w-44 pl-3.5">
-                                                                    <PrescriptionStatus status="pending" />
+                                                                <div className="flex-1 flex items-center justify-end transition-all ease-in-out duration-200 group-data-[state=open]:opacity-0 group-data-[state=open]:pointer-events-none group-data-[state=open]:translate-y-6">
+                                                                    <div className="w-44 pl-3.5">
+                                                                        <PrescriptionStatus
+                                                                            status={
+                                                                                details.medicines.every(
+                                                                                    (item) => item.morning === "Taken"
+                                                                                )
+                                                                                    ? "Taken"
+                                                                                    : "Missed"
+                                                                            }
+                                                                        />
+                                                                    </div>
+                                                                    <div className="w-44 pl-3.5">
+                                                                        <PrescriptionStatus
+                                                                            status={
+                                                                                details.medicines.every(
+                                                                                    (item) => item.afternoon === "Taken"
+                                                                                )
+                                                                                    ? "Taken"
+                                                                                    : "Missed"
+                                                                            }
+                                                                        />
+                                                                    </div>
+                                                                    <div className="w-44 pl-3.5">
+                                                                        <PrescriptionStatus
+                                                                            status={
+                                                                                details.medicines.every(
+                                                                                    (item) => item.night === "Taken"
+                                                                                )
+                                                                                    ? "Taken"
+                                                                                    : "Missed"
+                                                                            }
+                                                                        />
+                                                                    </div>
                                                                 </div>
                                                             </div>
-                                                        </div>
-                                                    </AccordionTrigger>
-                                                    <AccordionContent className="py-2 pr-4 z-10">
-                                                        <div>
-                                                            <Table containerClassName="border-0">
-                                                                <TableHeader>
-                                                                    <TableRow>
-                                                                        <TableHead>Medicine</TableHead>
-                                                                        <TableHead>Morning</TableHead>
-                                                                        <TableHead>Afternoon</TableHead>
-                                                                        <TableHead>Night</TableHead>
-                                                                    </TableRow>
-                                                                </TableHeader>
-                                                                <TableBody>
-                                                                    {[
-                                                                        {
-                                                                            medicine: "Paracetamol 300mg",
-                                                                            morning: "taken" as const,
-                                                                            afternoon: "pending" as const,
-                                                                            evening: "pending" as const,
-                                                                            night: "pending" as const,
-                                                                        },
-                                                                        {
-                                                                            medicine: "Paracetamol 300mg",
-                                                                            morning: "taken" as const,
-                                                                            afternoon: "taken" as const,
-                                                                            evening: "missed" as const,
-                                                                            night: "taken" as const,
-                                                                        },
-                                                                        {
-                                                                            medicine: "Paracetamol 300mg",
-                                                                            morning: "taken" as const,
-                                                                            afternoon: "missed" as const,
-                                                                            evening: "missed" as const,
-                                                                            night: "missed" as const,
-                                                                        },
-                                                                    ].map((item, index) => (
-                                                                        <TableRow key={index}>
-                                                                            <TableCell>{item.medicine}</TableCell>
-                                                                            <TableCell className="w-44 py-2.5">
-                                                                                <PrescriptionStatus
-                                                                                    status={item.morning}
-                                                                                />
-                                                                            </TableCell>
-                                                                            <TableCell className="w-44 py-2.5">
-                                                                                <PrescriptionStatus
-                                                                                    status={item.afternoon}
-                                                                                />
-                                                                            </TableCell>
-                                                                            {/* <TableCell className="w-44 py-2.5">
-                                                                            <PrescriptionStatus status={item.evening} />
-                                                                        </TableCell> */}
-                                                                            <TableCell className="w-44 py-2.5">
-                                                                                <PrescriptionStatus
-                                                                                    status={item.night}
-                                                                                />
-                                                                            </TableCell>
+                                                        </AccordionTrigger>
+                                                        <AccordionContent className="py-2 pr-4 z-10">
+                                                            <div>
+                                                                <Table containerClassName="border-0">
+                                                                    <TableHeader>
+                                                                        <TableRow>
+                                                                            <TableHead>Medicine</TableHead>
+                                                                            <TableHead>Morning</TableHead>
+                                                                            <TableHead>Afternoon</TableHead>
+                                                                            <TableHead>Night</TableHead>
                                                                         </TableRow>
-                                                                    ))}
-                                                                </TableBody>
-                                                            </Table>
-                                                        </div>
-                                                    </AccordionContent>
-                                                </AccordionItem>
-                                            ))}
+                                                                    </TableHeader>
+                                                                    <TableBody>
+                                                                        {details.medicines.map((item, index) => (
+                                                                            <TableRow key={index}>
+                                                                                <TableCell>{item.name}</TableCell>
+                                                                                <TableCell className="w-44 py-2.5">
+                                                                                    <PrescriptionStatus
+                                                                                        status={item.morning}
+                                                                                    />
+                                                                                </TableCell>
+                                                                                <TableCell className="w-44 py-2.5">
+                                                                                    <PrescriptionStatus
+                                                                                        status={item.afternoon}
+                                                                                    />
+                                                                                </TableCell>
+                                                                                <TableCell className="w-44 py-2.5">
+                                                                                    <PrescriptionStatus
+                                                                                        status={item.night}
+                                                                                    />
+                                                                                </TableCell>
+                                                                            </TableRow>
+                                                                        ))}
+                                                                    </TableBody>
+                                                                </Table>
+                                                            </div>
+                                                        </AccordionContent>
+                                                    </AccordionItem>
+                                                )
+                                            )}
                                         </Accordion>
-                                    )}
+                                    </DataWrapper>
                                 </div>
                             </DataWrapper>
                         </div>
@@ -254,8 +327,8 @@ export default function Prescriptions({ isOpen, onClose, consultationId }: Presc
     );
 }
 
-function PrescriptionStatus({ status }: { status: "taken" | "pending" | "missed" }) {
-    if (status === "taken")
+function PrescriptionStatus({ status }: { status: MedicineStatus | null }) {
+    if (status === "Taken")
         return (
             <Badge
                 variant="outline"
@@ -264,7 +337,7 @@ function PrescriptionStatus({ status }: { status: "taken" | "pending" | "missed"
                 <CircleCheckBig /> Taken
             </Badge>
         );
-    if (status === "missed")
+    if (status === "Missed")
         return (
             <Badge
                 variant="outline"
@@ -273,7 +346,7 @@ function PrescriptionStatus({ status }: { status: "taken" | "pending" | "missed"
                 <CircleX /> Missed
             </Badge>
         );
-    if (status === "pending")
+    if (status === "Pending")
         return (
             <Badge
                 variant="outline"
@@ -282,5 +355,12 @@ function PrescriptionStatus({ status }: { status: "taken" | "pending" | "missed"
                 <Clock /> Pending
             </Badge>
         );
-    return null;
+    return (
+        <Badge
+            variant="outline"
+            className="py-2 w-24 gap-2 [&>svg]:size-4 bg-gray-100 dark:bg-gray-800 text-muted-foreground/20"
+        >
+            <Circle /> No Data
+        </Badge>
+    );
 }

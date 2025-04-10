@@ -154,6 +154,24 @@ type CreatePrescriptionResponse = {
     }[];
 };
 
+type MedicationTrackingDetails = {
+    message: string;
+    tracking: {
+        tracking_id: number;
+        patient_id: number;
+        prescription_id: number;
+        medication_date: string;
+        meal_type: string;
+        meal_timing: string;
+        quantity_taken: number;
+        status: string;
+        remarks: string;
+        medicine_id: number;
+        medicine_name: string;
+        dosage: string;
+    }[];
+};
+
 export type ApiResponse = {
     auth: {
         login: LoginResponse;
@@ -170,7 +188,21 @@ export type ApiResponse = {
         getAll: AllConsultationsResponse;
         updateConsultation: { message: string };
         getByDoctorId: ConsultationByDoctorIdResponse;
-        getById: ConsultationDetails;
+        getById: {
+            id: number;
+            patient_id: number;
+            full_name: string;
+            age: number | null;
+            address: string | null;
+            phoneNumber: string;
+            date_time: string;
+            doctor_id: number;
+            doctor_name: string;
+            condition_description: string;
+            Date: string;
+            Time: string;
+            status: string | null;
+        };
     };
     doctors: {
         getDoctors: DoctorDetails[];
@@ -220,5 +252,8 @@ export type ApiResponse = {
     };
     medicines: {
         getAll: MedicineDetails[];
+    };
+    medicationTracking: {
+        byPatientId: MedicationTrackingDetails;
     };
 };

@@ -35,4 +35,7 @@ export const apiEndpoints = {
     medicines: {
         getAll: `${endpoint}/testing/getAllMedicines`,
     },
+    medicationTracking: {
+        byPatientId: (id: number) => `${endpoint}/testing/getmedicationTrackingByPatient/${id}`,
+    },
 } as const;

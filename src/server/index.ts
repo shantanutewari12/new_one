@@ -5,6 +5,7 @@ import * as doctors from "./apis/doctors";
 import * as events from "./apis/events";
 import * as prescriptions from "./apis/prescription";
 import * as medicines from "./apis/medicines";
+import * as medicationTracking from "./apis/medication-tracking";
 
 export const api = {
     auth,
@@ -14,6 +15,7 @@ export const api = {
     events,
     prescriptions,
     medicines,
+    medicationTracking,
 };
 
 export * from "./types";

@@ -117,14 +117,14 @@ export default function UpdatePrescription({ isOpen, onClose, consultationId }: 
                                             <div key={details.id} className="bg-muted/30 border p-4 rounded-lg">
                                                 <div className="flex items-center justify-between">
                                                     <div className="font-semibold text-base">{details.name}</div>
-                                                    <div className="ml-auto flex items-center gap-2">
+                                                    {/* <div className="ml-auto flex items-center gap-2">
                                                         <Button variant="outline" size="icon">
                                                             <Pencil />
                                                         </Button>
                                                         <Button variant="outline" size="icon">
                                                             <Trash />
                                                         </Button>
-                                                    </div>
+                                                    </div> */}
                                                 </div>
                                                 <div className="mt-3 grid grid-cols-3 gap-x-4">
                                                     {!!details.times.Breakfast ? (
