@@ -102,6 +102,71 @@ type AllConsultationsResponse = (ConsultationDetails & {
     row_num: number;
 })[];
 
+type ConsultationByDoctorIdResponse = (ConsultationDetails & {
+    row_num: number;
+})[];
+
+type EventDetails = {
+    event_id: number;
+    patient_id: number;
+    event_date: string;
+    event_time: string;
+    duration_minutes: number;
+    measures_taken: string;
+    created_at: string;
+    updated_at: string;
+    event_type_id: number;
+    event_name: string;
+};
+
+type PrescriptionDetails = {
+    prescription_id: number;
+    consultation_id: number;
+    prescribed_date: string;
+    dosage: string;
+    time_to_take: string;
+    created_at: string;
+    updated_at: string;
+    quantity: number;
+    number_of_days: number;
+    status: string;
+    unit: string;
+    meal_type: string;
+    conditions: string | null;
+};
+
+// {
+//     "consultation": {
+//         "id": 118,
+//         "patient_id": 47,
+//         "full_name": "Sophia",
+//         "age": null,
+//         "address": null,
+//         "phone_number": "",
+//         "date_time": "2025-04-25T16:23:00.000Z",
+//         "doctor_id": 14,
+//         "doctor_name": "Dr. John",
+//         "condition_description": "Bipolar Disorder 123",
+//         "Date": "2025-04-23T00:00:00.000Z",
+//         "Time": "16:20:00",
+//         "status": null
+//     },
+//     "prescriptions": [
+//         {
+//             "prescription_id": 346,
+//             "dosage": "100",
+//             "time_to_take": "Before Meal",
+//             "quantity": 1,
+//             "number_of_days": 0,
+//             "unit": "mg",
+//             "meal_type": "Breakfast",
+//             "medicine_id": 14,
+//             "medicine_name": "Epidiolex"
+//         },
+
+//     ]
+// }
+
 export type ApiResponse = {
     auth: {
         login: LoginResponse;
@@ -117,8 +182,52 @@ export type ApiResponse = {
         createConsultation: CreateConsultationResponse;
         getAll: AllConsultationsResponse;
         updateConsultation: { message: string };
+        getByDoctorId: ConsultationByDoctorIdResponse;
+        getById: ConsultationDetails;
     };
     doctors: {
         getDoctors: DoctorDetails[];
+    };
+    events: {
+        byPatientId: EventDetails[];
+    };
+    prescriptions: {
+        byPatientId: {
+            medicine_id: number;
+            medicine_name: string;
+            prescriptions: PrescriptionDetails[];
+        }[];
+        byDoctorId: {
+            consultation: {
+                consultation_id: number;
+                patient_id: number;
+                full_name: string;
+                date_time: string;
+                condition_description: string;
+            };
+            prescriptions: {
+                prescription_id: number;
+                dosage: string;
+                time_to_take: string;
+                quantity: number;
+                unit: string;
+                meal_type: string;
+                medicine_id: number;
+                medicine_name: string;
+            }[];
+        }[];
+        byConsultationId: {
+            consultation: ConsultationDetails;
+            prescriptions: {
+                prescription_id: number;
+                dosage: string;
+                time_to_take: string;
+                quantity: number;
+                unit: string;
+                meal_type: string;
+                medicine_id: number;
+                medicine_name: string;
+            }[];
+        };
     };
 };

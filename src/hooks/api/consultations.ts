@@ -2,10 +2,11 @@ import { queryKeys } from "@/lib/react-query/query-keys";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/server";
 
-export const useGetConsultationsByPatientId = (patientId: number) => {
+export const useGetConsultationsByPatientId = (patientId?: number) => {
     return useQuery({
         queryKey: queryKeys.consultations.byPatientId(patientId),
-        queryFn: () => api.consultations.getConsultationsByPatientId(patientId),
+        queryFn: () => api.consultations.getConsultationsByPatientId(patientId!),
+        enabled: !!patientId,
     });
 };
 
@@ -35,5 +36,21 @@ export const useUpdateConsultation = () => {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: queryKeys.consultations.all });
         },
+    });
+};
+
+export const useGetConsultationsByDoctorId = (doctorId: number) => {
+    return useQuery({
+        queryKey: queryKeys.consultations.byDoctorId(doctorId),
+        queryFn: () => api.consultations.getConsultationsByDoctorId(doctorId),
+        enabled: !!doctorId,
+    });
+};
+
+export const useGetConsultationById = (consultationId: number) => {
+    return useQuery({
+        queryKey: queryKeys.consultations.byId(consultationId),
+        queryFn: () => api.consultations.getConsultationById(consultationId),
+        enabled: !!consultationId,
     });
 };

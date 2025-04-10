@@ -58,3 +58,13 @@ export const updateConsultation = async (data: {
         payload
     );
 };
+
+export const getConsultationsByDoctorId = async (doctorId: number) => {
+    return await getApi<ApiResponse["consultations"]["getByDoctorId"]>(
+        apiEndpoints.consultations.getByDoctorId(doctorId)
+    );
+};
+
+export const getConsultationById = async (consultationId: number) => {
+    return await getApi<ApiResponse["consultations"]["getById"]>(apiEndpoints.consultations.getById(consultationId));
+};

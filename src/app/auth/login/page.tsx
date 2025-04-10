@@ -2,8 +2,7 @@
 
 import Logo from "@/components/logo";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import AdminLoginForm from "./_components/admin-login-form";
-import UserLoginForm from "./_components/user-login-form";
+import LoginForm from "./_components/login-form";
 import { ThemeSwitcher } from "@/components/theme/theme-toggle";
 
 export default function LoginPage() {
@@ -18,10 +17,10 @@ export default function LoginPage() {
                         <TabsTrigger value="user-login">User Login</TabsTrigger>
                     </TabsList>
                     <TabsContent value="admin-login">
-                        <AdminLoginForm />
+                        <LoginForm role="admin" />
                     </TabsContent>
                     <TabsContent value="user-login">
-                        <UserLoginForm />
+                        <LoginForm role="doctor" />
                     </TabsContent>
                 </Tabs>
             </div>

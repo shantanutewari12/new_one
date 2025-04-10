@@ -23,5 +23,6 @@ export const useGetPatientById = (id: number) => {
     return useQuery({
         queryKey: queryKeys.patients.getPatient(id),
         queryFn: () => api.patients.getPatientById(id),
+        enabled: !!id,
     });
 };

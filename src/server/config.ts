@@ -17,8 +17,18 @@ export const apiEndpoints = {
         createConsultation: `${endpoint}/testing/createConsultation`,
         getAll: `${endpoint}/testing/getAllConsultation`,
         updateConsultation: (id: number) => `${endpoint}/testing/consultation/${id}`,
+        getByDoctorId: (id: number) => `${endpoint}/testing/getConsultationBydrId/${id}`,
+        getById: (id: number) => `${endpoint}/testing/consultation/${id}`,
     },
     doctors: {
         getDoctors: `${endpoint}/testing/getAllDoctor`,
+    },
+    events: {
+        byPatientId: (id: number) => `${endpoint}/testing/event/patient/${id}`,
+    },
+    prescriptions: {
+        byPatientId: (id: number) => `${endpoint}/testing/getPrescriptionPatientId/${id}`,
+        byDoctorId: (id: number) => `${endpoint}/testing/getPrescriptionsByDoctor/${id}`,
+        byConsultationId: (id: number) => `${endpoint}/testing/getConsultPrescription/${id}`,
     },
 } as const;

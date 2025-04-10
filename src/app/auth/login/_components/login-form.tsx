@@ -12,33 +12,33 @@ import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-const AdminLoginSchema = z.object({
+const LoginSchema = z.object({
     username: z.string().min(1),
     password: z.string().min(1),
 });
 
-type TAdminLoginSchema = z.infer<typeof AdminLoginSchema>;
+type TLoginSchema = z.infer<typeof LoginSchema>;
 
-export default function AdminLoginForm() {
+export default function LoginForm({ role }: { role: "admin" | "doctor" }) {
     const searchParams = useSearchParams();
     const callbackUrl = searchParams.get("callbackUrl");
 
     const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
 
-    const form = useForm<TAdminLoginSchema>({
-        resolver: zodResolver(AdminLoginSchema),
+    const form = useForm<TLoginSchema>({
+        resolver: zodResolver(LoginSchema),
         defaultValues: {
             username: "",
             password: "",
         },
     });
 
-    function onSubmit(values: TAdminLoginSchema) {
+    function onSubmit(values: TLoginSchema) {
         setError("");
 
         startTransition(() => {
-            handleLogin({ role: "admin", ...values }, callbackUrl)
+            handleLogin({ role, ...values }, callbackUrl)
                 .then((res) => {
                     if (res?.error) {
                         setError(res.error);
