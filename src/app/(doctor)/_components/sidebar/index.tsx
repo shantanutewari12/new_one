@@ -1,6 +1,14 @@
-import { Sidebar, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
+import {
+    Sidebar,
+    SidebarFooter,
+    SidebarHeader,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+} from "@/components/ui/sidebar";
 import NavMenu from "./nav-menu";
 import Logo from "@/components/logo";
+import AuthProfile from "./auth-profile";
 
 export default function AppSidebar() {
     return (
@@ -24,6 +32,14 @@ export default function AppSidebar() {
             </SidebarHeader>
 
             <NavMenu />
+
+            <SidebarFooter>
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <AuthProfile />
+                    </SidebarMenuItem>
+                </SidebarMenu>
+            </SidebarFooter>
         </Sidebar>
     );
 }

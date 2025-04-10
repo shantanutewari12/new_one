@@ -1,15 +1,15 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
 import { handleLogin } from "@/server/actions";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSearchParams } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useTransition } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 
 const LoginSchema = z.object({
@@ -23,7 +23,6 @@ export default function LoginForm({ role }: { role: "admin" | "doctor" }) {
     const searchParams = useSearchParams();
     const callbackUrl = searchParams.get("callbackUrl");
 
-    const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
 
     const form = useForm<TLoginSchema>({
@@ -35,33 +34,36 @@ export default function LoginForm({ role }: { role: "admin" | "doctor" }) {
     });
 
     function onSubmit(values: TLoginSchema) {
-        setError("");
-
         startTransition(() => {
             handleLogin({ role, ...values }, callbackUrl)
                 .then((res) => {
                     if (res?.error) {
-                        setError(res.error);
+                        toast.error(res.error);
                         return;
                     }
                     form.reset();
                 })
-                .catch(() => setError("Something went wrong"));
+                .catch(() => toast.error("Something went wrong"));
         });
     }
 
     return (
         <div>
             <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-6">
+                <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
                     <FormField
                         control={form.control}
                         name="username"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Username</FormLabel>
                                 <FormControl>
-                                    <Input type="text" disabled={isPending} {...field} />
+                                    <Input
+                                        type="text"
+                                        disabled={isPending}
+                                        {...field}
+                                        placeholder="Enter Username"
+                                        className="text-sm bg-white dark:bg-white text-black dark:text-black"
+                                    />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -72,27 +74,27 @@ export default function LoginForm({ role }: { role: "admin" | "doctor" }) {
                         name="password"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Password</FormLabel>
                                 <FormControl>
-                                    <Input type="password" disabled={isPending} {...field} />
+                                    <Input
+                                        type="password"
+                                        disabled={isPending}
+                                        placeholder="Enter Password"
+                                        {...field}
+                                        className="text-sm bg-white dark:bg-white text-black dark:text-black"
+                                    />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
                         )}
                     />
 
-                    <div
-                        className={cn(
-                            "bg-red-100 text-red-600 h-9 rounded-md flex items-center justify-center text-sm overflow-hidden transition-all duration-200",
-                            error ? "h-9" : "h-0"
-                        )}
-                    >
-                        {error}
-                    </div>
+                    <Button disabled={isPending} type="submit" className="w-full bg-[#307BC4] hover:bg-[#769cc2]">
+                        Login
+                    </Button>
 
-                    <div className="flex items-center justify-end">
-                        <Button disabled={isPending} type="submit">
-                            Login
+                    <div className="flex items-center justify-center">
+                        <Button type="button" variant="link">
+                            Forgot Password?
                         </Button>
                     </div>
                 </form>
