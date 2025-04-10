@@ -4,12 +4,13 @@ import Logo from "@/components/logo";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import LoginForm from "./_components/login-form";
 import Image from "next/image";
+import bgImage from "../../assets/bg.png";
 
 export default function LoginPage() {
     return (
         <div className="relative h-screen overflow-hidden flex items-center justify-center bg-white w-full">
             <div className="absolute top-0 left-0 w-full h-full">
-                <Image src="/images/bg.png" alt="Background Image" fill className="object-cover" priority />
+                <Image src={bgImage} alt="Background Image" fill className="object-cover" priority />
             </div>
 
             <div className="absolute top-0 left-0 w-full h-full bg-blue-500 opacity-80">
