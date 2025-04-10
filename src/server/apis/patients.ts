@@ -36,8 +36,5 @@ export const createPatient = async (data: {
 };
 
 export const getPatientById = async (id: number) => {
-    const response = await getApi<ApiResponse["patients"]["getPatient"]>(apiEndpoints.patients.getPatient(id));
-    console.log({ response });
-
-    return response;
+    return await getApi<ApiResponse["patients"]["getPatient"]>(apiEndpoints.patients.getPatient(id));
 };

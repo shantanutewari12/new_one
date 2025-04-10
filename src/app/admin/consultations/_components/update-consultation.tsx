@@ -12,8 +12,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { TUpdateConsultationSchema, UpdateConsultationSchema } from "@/lib/schema/consulation";
 import { Textarea } from "@/components/ui/textarea";
 import { DatePicker } from "@/components/ui/date-picker";
-import type { Details } from "../page";
 import { UserRound } from "lucide-react";
+import { useEffect, useMemo } from "react";
+import { format, parse } from "date-fns";
+import { useGetAllDoctors, useUpdateConsultation } from "@/hooks/api";
+import { toast } from "sonner";
 
 const doctorOptions = [
     { label: "Dr. John Doe", value: "1" },
@@ -24,10 +27,34 @@ const doctorOptions = [
 type UpdateConsultationProps = {
     isOpen: boolean;
     onClose(): void;
-    details?: Details | null;
+    consultationId?: number | null;
+    dateTime?: string | null;
+    doctorId?: number | null;
+    patientName?: string | null;
+    conditionDescription?: string | null;
 };
 
-export default function UpdateConsultation({ isOpen, onClose, details }: UpdateConsultationProps) {
+export default function UpdateConsultation({
+    isOpen,
+    onClose,
+    conditionDescription,
+    consultationId,
+    dateTime,
+    doctorId,
+    patientName,
+}: UpdateConsultationProps) {
+    const { mutate: updateConsultation, isPending } = useUpdateConsultation();
+
+    const { data: doctors, isLoading: isDoctorsLoading } = useGetAllDoctors();
+    const doctorOptions = useMemo(
+        () =>
+            doctors?.map((doctor) => ({
+                label: doctor.FullName,
+                value: doctor.doctor_id.toString(),
+            })) || [],
+        [doctors]
+    );
+
     const form = useForm<TUpdateConsultationSchema>({
         resolver: zodResolver(UpdateConsultationSchema),
         defaultValues: {
@@ -38,8 +65,6 @@ export default function UpdateConsultation({ isOpen, onClose, details }: UpdateC
         },
     });
 
-    const isPending = false;
-
     const handleClose = () => {
         if (isPending) return;
 
@@ -47,8 +72,46 @@ export default function UpdateConsultation({ isOpen, onClose, details }: UpdateC
         onClose();
     };
 
+    useEffect(() => {
+        if (!isOpen) return;
+
+        if (dateTime) {
+            form.setValue("date", new Date(dateTime));
+            form.setValue("time", format(dateTime, "HH:mm"));
+        }
+        if (conditionDescription) form.setValue("description", conditionDescription);
+
+        if (doctorId) form.setValue("doctorId", doctorId.toString());
+    }, [dateTime, isOpen, form, conditionDescription, doctorId]);
+
     function onSubmit(values: TUpdateConsultationSchema) {
-        console.log(values);
+        const doctor = doctors?.find((doctor) => doctor.doctor_id === Number(values.doctorId));
+
+        if (!consultationId) {
+            toast.error("Consultation ID is required");
+            return;
+        }
+
+        updateConsultation(
+            {
+                date: values.date ? format(values.date, "yyyy-MM-dd") : "",
+                time: values.time ? format(parse(values.time, "HH:mm", new Date()), "HH:mm:ss") : "",
+                description: values.description,
+                doctorName: doctor?.FullName || "",
+                fullName: patientName || "",
+                doctorId: Number(values.doctorId),
+                id: consultationId,
+            },
+            {
+                onSuccess: () => {
+                    toast.success("Consultation updated");
+                    handleClose();
+                },
+                onError: () => {
+                    toast.error("Failed to update consultation");
+                },
+            }
+        );
     }
 
     const onOpenChange = (open: boolean) => {
@@ -67,7 +130,7 @@ export default function UpdateConsultation({ isOpen, onClose, details }: UpdateC
                     <div className="mb-6 px-4 flex items-center bg-secondary rounded-lg p-2">
                         <UserRound className="size-4 text-muted-foreground mr-2" />
                         <span className="mr-4">Patient</span>
-                        <span className="text-muted-foreground">{details?.patientName}</span>
+                        <span className="text-muted-foreground">{patientName || ""}</span>
                     </div>
 
                     <Form {...form}>

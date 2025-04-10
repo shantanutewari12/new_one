@@ -9,10 +9,13 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/comp
 import { Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { CreateConsultationSchema, TCreateConsultationSchema } from "@/lib/schema/consulation";
 import { Textarea } from "@/components/ui/textarea";
 import { DatePicker } from "@/components/ui/date-picker";
+import { useCreateConsultation, useGetAllDoctors, useGetPatientById } from "@/hooks/api";
+import { toast } from "sonner";
+import { format, parse } from "date-fns";
 
 const doctorOptions = [
     { label: "Dr. John Doe", value: "1" },
@@ -20,8 +23,22 @@ const doctorOptions = [
     { label: "Dr. Michael Brown", value: "3" },
 ];
 
-export default function CreateConsulation() {
+export default function CreateConsulation({ patientId }: { patientId: number }) {
     const [isOpen, setIsOpen] = useState(false);
+
+    const { data: doctors, isLoading: isDoctorsLoading } = useGetAllDoctors();
+    const { data: patient } = useGetPatientById(patientId);
+
+    const { mutate: createConsultation, isPending } = useCreateConsultation();
+
+    const doctorOptions = useMemo(
+        () =>
+            doctors?.map((doctor) => ({
+                label: doctor.FullName,
+                value: doctor.doctor_id.toString(),
+            })) || [],
+        [doctors]
+    );
 
     const form = useForm<TCreateConsultationSchema>({
         resolver: zodResolver(CreateConsultationSchema),
@@ -33,8 +50,6 @@ export default function CreateConsulation() {
         },
     });
 
-    const isPending = false;
-
     const handleClose = () => {
         if (isPending) return;
 
@@ -43,7 +58,27 @@ export default function CreateConsulation() {
     };
 
     function onSubmit(values: TCreateConsultationSchema) {
-        console.log(values);
+        const doctor = doctors?.find((doctor) => doctor.doctor_id === Number(values.doctorId));
+        createConsultation(
+            {
+                patientId: patientId,
+                doctorId: Number(values.doctorId),
+                date: values.date ? format(values.date, "yyyy-MM-dd") : "",
+                time: values.time ? format(parse(values.time, "HH:mm", new Date()), "HH:mm:ss") : "",
+                description: values.description,
+                doctorName: doctor?.FullName || "",
+                fullName: patient?.FullName || "",
+            },
+            {
+                onSuccess: () => {
+                    toast.success("Consultation created successfully");
+                    handleClose();
+                },
+                onError: () => {
+                    toast.error("Failed to create consultation");
+                },
+            }
+        );
     }
 
     const onOpenChange = (open: boolean) => {
@@ -76,7 +111,7 @@ export default function CreateConsulation() {
                                         Doctor <span className="text-red-500">*</span>
                                     </FormLabel>
                                     <Select
-                                        disabled={isPending}
+                                        disabled={isPending || isDoctorsLoading}
                                         onValueChange={field.onChange}
                                         defaultValue={field.value}
                                     >

@@ -10,9 +10,11 @@ import { use } from "react";
 import DataWrapper from "@/components/data-wrapper";
 
 export default function PatientDetailsPage({ params }: { params: Promise<{ patientId: string }> }) {
-    const { patientId } = use(params);
+    const { patientId: patientIdString } = use(params);
 
-    const { data, isLoading, isError } = useGetPatientById(Number(patientId));
+    const patientId = Number(patientIdString);
+
+    const { data, isLoading, isError } = useGetPatientById(patientId);
 
     return (
         <div>
@@ -41,12 +43,12 @@ export default function PatientDetailsPage({ params }: { params: Promise<{ patie
                         </div>
 
                         <div>
-                            <CreateConsultation />
+                            <CreateConsultation patientId={patientId} />
                         </div>
                     </div>
 
-                    <PatientDetails patientId={Number(patientId)} />
-                    <Consultations />
+                    <PatientDetails patientId={patientId} />
+                    <Consultations patientId={patientId} />
                 </div>
             </DataWrapper>
         </div>

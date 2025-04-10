@@ -65,6 +65,43 @@ type CreatePatientResponse = {
     Password: string;
 };
 
+type ConsultationDetails = {
+    id: number;
+    patient_id: number;
+    full_name: string;
+    age: number | null;
+    address: string | null;
+    phone_number: string;
+    date_time: string;
+    doctor_id: number;
+    doctor_name: string;
+    condition_description: string;
+    Date: string;
+    Time: string;
+    status: string | null;
+};
+
+type DoctorDetails = {
+    doctor_id: number;
+    PersonID: number;
+    FullName: string;
+    Age: number;
+    PhoneNumber: string;
+    Gender: string;
+    specialty: string | null;
+    license_number: string | null;
+    years_of_experience: string | null;
+};
+
+type CreateConsultationResponse = {
+    message: string;
+    consultation_id: number;
+};
+
+type AllConsultationsResponse = (ConsultationDetails & {
+    row_num: number;
+})[];
+
 export type ApiResponse = {
     auth: {
         login: LoginResponse;
@@ -74,5 +111,14 @@ export type ApiResponse = {
         paginated: PaginatedPatientsResponse;
         createPatient: CreatePatientResponse;
         getPatient: PatientDetails;
+    };
+    consultations: {
+        byPatientId: ConsultationDetails[];
+        createConsultation: CreateConsultationResponse;
+        getAll: AllConsultationsResponse;
+        updateConsultation: { message: string };
+    };
+    doctors: {
+        getDoctors: DoctorDetails[];
     };
 };

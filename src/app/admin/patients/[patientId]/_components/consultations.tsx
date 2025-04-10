@@ -1,7 +1,12 @@
+import DataWrapper from "@/components/data-wrapper";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useGetConsultationsByPatientId } from "@/hooks/api";
+import { format } from "date-fns";
 
-export default function Consultations() {
+export default function Consultations({ patientId }: { patientId: number }) {
+    const { data, isLoading, isError } = useGetConsultationsByPatientId(patientId);
+
     return (
         <Card>
             <CardHeader>
@@ -10,28 +15,32 @@ export default function Consultations() {
             </CardHeader>
             <CardContent>
                 <div>
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>ID</TableHead>
-                                <TableHead>Date</TableHead>
-                                <TableHead>Time</TableHead>
-                                <TableHead>Doctor</TableHead>
-                                <TableHead>Condition</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {Array.from({ length: 8 }).map((_, index) => (
-                                <TableRow key={index}>
-                                    <TableCell>143</TableCell>
-                                    <TableCell>2024-01-01</TableCell>
-                                    <TableCell>10:00 AM</TableCell>
-                                    <TableCell>Dr. Smith</TableCell>
-                                    <TableCell>Bipolar Disorder</TableCell>
+                    <DataWrapper data={data} isLoading={isLoading} isError={isError}>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>ID</TableHead>
+                                    <TableHead>Date</TableHead>
+                                    <TableHead>Time</TableHead>
+                                    <TableHead>Doctor</TableHead>
+                                    <TableHead>Condition</TableHead>
                                 </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
+                            </TableHeader>
+                            <TableBody>
+                                {(data || []).map((details) => (
+                                    <TableRow key={details.id}>
+                                        <TableCell>{details.id}</TableCell>
+                                        <TableCell>
+                                            {details.Date ? format(new Date(details.Date), "MMM d, yyyy") : "-"}
+                                        </TableCell>
+                                        <TableCell>{details.Time}</TableCell>
+                                        <TableCell>{details.doctor_name}</TableCell>
+                                        <TableCell>{details.condition_description}</TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </DataWrapper>
                 </div>
             </CardContent>
         </Card>
