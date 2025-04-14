@@ -1,11 +1,19 @@
 "use client";
 
 import Logo from "@/components/logo";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import LoginForm from "./_components/login-form";
 import Image from "next/image";
+import { useState } from "react";
+import { cn } from "@/lib/utils";
+
+const tabs = [
+    { label: "Admin Login", value: "admin" },
+    { label: "Doctor Login", value: "doctor" },
+] as const;
 
 export default function LoginPage() {
+    const [activeTab, setActiveTab] = useState<"admin" | "doctor">("admin");
+
     return (
         <div className="relative h-screen overflow-hidden flex items-center justify-center bg-white w-full">
             <div className="absolute top-0 left-0 w-full h-full">
@@ -21,22 +29,22 @@ export default function LoginPage() {
                     <Logo className="size-24" />
                 </div>
                 <div className="w-full px-6 flex flex-col">
-                    <Tabs defaultValue="admin-login" className="w-full flex flex-col items-center">
-                        <TabsList className="mb-4 justify-end bg-blue-200 dark:bg-blue-200 w-full">
-                            <TabsTrigger value="admin-login" className="hover:bg-blue-300 focus:bg-blue-400 mr-8">
-                                Admin Login
-                            </TabsTrigger>
-                            <TabsTrigger value="user-login" className="hover:bg-blue-300 focus:bg-blue-400">
-                                User Login
-                            </TabsTrigger>
-                        </TabsList>
-                        <TabsContent value="admin-login" className="w-full">
-                            <LoginForm role="admin" />
-                        </TabsContent>
-                        <TabsContent value="user-login" className="w-full">
-                            <LoginForm role="doctor" />
-                        </TabsContent>
-                    </Tabs>
+                    <div className="mb-6 w-full bg-blue-200 p-1 rounded-md grid grid-cols-2 gap-1">
+                        {tabs.map((tab) => (
+                            <div
+                                key={tab.value}
+                                onClick={() => setActiveTab(tab.value)}
+                                className={cn(
+                                    "cursor-pointer transition-all duration-200 hover:bg-blue-300 font-medium text-black text-center rounded-md py-1.5",
+                                    activeTab === tab.value && "bg-white hover:bg-white"
+                                )}
+                            >
+                                {tab.label}
+                            </div>
+                        ))}
+                    </div>
+
+                    <LoginForm role={activeTab} />
                 </div>
             </div>
         </div>
