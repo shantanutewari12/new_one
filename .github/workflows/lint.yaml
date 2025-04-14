@@ -1,0 +1,28 @@
+name: Check Lint and Types
+
+on:
+    pull_request:
+        branches:
+            - main
+            - development
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - name: Use Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+            - name: Install pnpm
+              uses: pnpm/action-setup@v2
+              with:
+                  version: 8
+            - run: pnpm install
+            - name: Lint
+              run: pnpm run lint
+            - name: Type Check
+              run: pnpm run typecheck
+            - name: Prettier Check
+              run: pnpm run prettier:check

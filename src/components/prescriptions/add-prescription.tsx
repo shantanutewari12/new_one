@@ -90,10 +90,10 @@ export default function AddPrescription({ isOpen, onClose, consultationId }: Add
                             {isLoading
                                 ? "Loading..."
                                 : isError
-                                ? "Error"
-                                : !!data
-                                ? data.consultation.condition_description
-                                : ""}
+                                  ? "Error"
+                                  : !!data
+                                    ? data.consultation.condition_description
+                                    : ""}
                         </DialogDescription>
                     </DialogHeader>
 

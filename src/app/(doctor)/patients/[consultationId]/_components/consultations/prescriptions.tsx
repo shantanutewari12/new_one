@@ -151,10 +151,10 @@ export default function Prescriptions({ isOpen, onClose, consultationId }: Presc
                         {isLoading
                             ? "Loading..."
                             : isError
-                            ? "Error"
-                            : !!data
-                            ? data.consultation.condition_description
-                            : ""}
+                              ? "Error"
+                              : !!data
+                                ? data.consultation.condition_description
+                                : ""}
                     </DialogDescription>
                 </DialogHeader>
 
