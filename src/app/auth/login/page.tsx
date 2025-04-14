@@ -29,7 +29,7 @@ export default function LoginPage() {
                     <Logo className="size-24" />
                 </div>
                 <div className="w-full px-6 flex flex-col">
-                    <div className="mb-6 w-full bg-blue-200 p-1 rounded-md grid grid-cols-2 gap-1">
+                    <div className="mb-6 w-full bg-blue-200 p-1 rounded-lg grid grid-cols-2 gap-1">
                         {tabs.map((tab) => (
                             <div
                                 key={tab.value}
