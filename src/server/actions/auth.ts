@@ -4,23 +4,22 @@ import { LoginSchema, TLoginSchema } from "@/lib/schema/auth";
 import { auth, signIn, signOut } from "@/lib/next-auth/auth";
 import { AuthError } from "next-auth";
 
-export const handleLogin = async (values: TLoginSchema, callbackUrl?: string | null) => {
+export const handleLogin = async (values: TLoginSchema) => {
     const validatedFields = LoginSchema.safeParse(values);
 
     if (!validatedFields.success) {
-        return { error: validatedFields.error.errors[0]?.message || "Invalid input" };
+        throw new Error(validatedFields.error.errors[0]?.message || "Invalid input");
     }
 
     const { username, password, role } = validatedFields.data;
 
     try {
-        await signIn("credentials", { username, password, role, redirectTo: callbackUrl || undefined });
+        await signIn("credentials", { username, password, role, redirect: false });
     } catch (error) {
         if (error instanceof AuthError && error.type === "CredentialsSignin") {
-            return { error: "Invalid Credentials!" };
+            throw new Error(error.message);
         }
-
-        throw error;
+        throw new Error("Something went wrong");
     }
 };
 
