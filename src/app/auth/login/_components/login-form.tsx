@@ -5,7 +5,8 @@ import { FormControl, FormField, FormItem, FormMessage, Form } from "@/component
 import { Input } from "@/components/ui/input";
 import { handleLogin } from "@/server/actions";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useTransition } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -18,7 +19,9 @@ const LoginSchema = z.object({
 type TLoginSchema = z.infer<typeof LoginSchema>;
 
 export default function LoginForm({ role }: { role: "admin" | "doctor" }) {
-    const [isPending, startTransition] = useTransition();
+    const router = useRouter();
+
+    const { mutate: login, isPending } = useMutation({ mutationFn: handleLogin });
 
     const form = useForm<TLoginSchema>({
         resolver: zodResolver(LoginSchema),
@@ -29,17 +32,18 @@ export default function LoginForm({ role }: { role: "admin" | "doctor" }) {
     });
 
     function onSubmit(values: TLoginSchema) {
-        startTransition(() => {
-            handleLogin({ role, ...values })
-                .then((res) => {
-                    if (res?.error) {
-                        toast.error(res.error);
-                        return;
-                    }
-                    form.reset();
-                })
-                .catch(() => toast.error("Something went wrong"));
-        });
+        login(
+            { ...values, role },
+            {
+                onError: (error) => {
+                    toast.error(error?.message?.split(" Read more")?.[0] || "Something went wrong");
+                },
+                onSuccess: () => {
+                    toast.success("Login successful");
+                    router.replace("/");
+                },
+            }
+        );
     }
 
     return (
