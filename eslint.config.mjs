@@ -30,6 +30,9 @@ const eslintConfig = [
             "import/no-cycle": "error",
         },
     },
+    {
+        ignores: ["node_modules/**", ".next/**", "dist/**", "*.md", "*.json", "!.eslint.config.mjs"],
+    },
 ];
 
 export default eslintConfig;

@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { FormControl, FormField, FormItem, FormMessage, Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { handleLogin } from "@/server/actions";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -74,8 +75,7 @@ export default function LoginForm({ role }: { role: "admin" | "doctor" }) {
                         render={({ field }) => (
                             <FormItem>
                                 <FormControl>
-                                    <Input
-                                        type="password"
+                                    <PasswordInput
                                         disabled={isPending}
                                         placeholder="Enter Password"
                                         {...field}
