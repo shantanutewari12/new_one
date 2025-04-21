@@ -3,6 +3,7 @@
 import DataWrapper from "@/components/data-wrapper";
 import { TableCell, TableHead, TableHeader, TableRow, Table, TableBody } from "@/components/ui/table";
 import { useGetEventsByPatientId } from "@/hooks/api";
+import { formatDate } from "@/lib/date-utils";
 import { format } from "date-fns";
 
 export default function Events({ patientId }: { patientId: number | undefined }) {
@@ -27,9 +28,7 @@ export default function Events({ patientId }: { patientId: number | undefined })
                                 <TableCell>{details.event_name}</TableCell>
                                 <TableCell>{details.measures_taken}</TableCell>
                                 <TableCell>{details.duration_minutes} min</TableCell>
-                                <TableCell>
-                                    {details.event_date ? format(details.event_date, "MMM d, yyyy") : ""}
-                                </TableCell>
+                                <TableCell>{details.event_date ? formatDate(details.event_date) : ""}</TableCell>
                                 <TableCell>{details.event_date ? format(details.event_date, "HH:mm") : ""}</TableCell>
                             </TableRow>
                         ))}

@@ -8,6 +8,7 @@ import { useGetPrescriptionsByConsultationId } from "@/hooks/api/prescriptions";
 import { format } from "date-fns";
 import DataWrapper from "@/components/data-wrapper";
 import AddMedicine from "./add-medicine";
+import { formatDate } from "@/lib/date-utils";
 
 type UpdatePrescriptionProps = {
     isOpen: boolean;
@@ -72,9 +73,7 @@ export default function UpdatePrescription({ isOpen, onClose, consultationId }: 
                                     <div className="flex items-center gap-1">
                                         <Calendar className="size-4 text-muted-foreground/75" />
                                         <span className="text-foreground">
-                                            {data.consultation.date_time
-                                                ? format(data.consultation.date_time, "dd MMM yyyy")
-                                                : ""}
+                                            {data.consultation.date_time ? formatDate(data.consultation.date_time) : ""}
                                         </span>
                                     </div>
                                     <div className="flex items-center gap-1">

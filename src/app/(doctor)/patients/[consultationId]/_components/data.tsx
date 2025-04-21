@@ -2,13 +2,22 @@
 
 import Header from "@/components/header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Separator } from "@/components/ui/separator";
-import { CalendarClock, Clock, Phone, User2 } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+    CalendarClock,
+    Clock,
+    Phone,
+    User2,
+    TestTube,
+    CalendarDays,
+    FileChartColumnIncreasing,
+    NotepadText,
+} from "lucide-react";
 import Events from "./events";
 import Consultations from "./consultations";
 import { useGetConsultationById } from "@/hooks/api";
-import { format } from "date-fns";
 import DataWrapper from "@/components/data-wrapper";
+import { formatDate } from "@/lib/date-utils";
 
 export default function Data({ consultationId }: { consultationId: number }) {
     const { data, isLoading, isError } = useGetConsultationById(consultationId);
@@ -40,28 +49,62 @@ export default function Data({ consultationId }: { consultationId: number }) {
                         </div>
                     </div>
 
-                    <Separator className="opacity-80" />
-
-                    <div className="grid grid-cols-2 gap-y-3 gap-x-6">
-                        {[
-                            { label: "Age", value: data?.age, icon: CalendarClock },
-                            { label: "Phone Number", value: data?.phoneNumber, icon: Phone },
-                            { label: "Gender", value: "-", icon: User2 },
-                            {
-                                label: "Last Visit",
-                                value: data?.date_time ? format(data.date_time, "MMM d, yyyy, HH:mm") : "-",
-                                icon: Clock,
-                            },
-                        ].map(({ icon: Icon, label, value }, index) => (
-                            <div key={index} className="flex items-center">
-                                <Icon className="size-4 text-muted-foreground mr-3" />
-                                <div className="w-28 mr-1">{label}</div>
-                                <div className="text-muted-foreground"> {value}</div>
-                            </div>
-                        ))}
+                    <div className="grid grid-cols-2 gap-4">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Patient Details</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <div className="grid grid-cols-2 gap-3">
+                                    {[
+                                        { label: "Age:", value: data?.age, icon: CalendarClock },
+                                        { label: "Phone Number:", value: data?.phoneNumber, icon: Phone },
+                                        { label: "Gender:", value: "-", icon: User2 },
+                                        {
+                                            label: "Last Visit:",
+                                            value: data?.date_time ? formatDate(data.date_time) : "-",
+                                            icon: Clock,
+                                        },
+                                    ].map(({ icon: Icon, label, value }, index) => (
+                                        <div key={index} className="flex items-center">
+                                            <Icon className="size-4 text-muted-foreground mr-3" />
+                                            <div className="w-28 mr-1">{label}</div>
+                                            <div className="text-muted-foreground"> {value}</div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Diagnosis Details</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <div className="grid grid-cols-2 gap-3">
+                                    {[
+                                        { label: "Diagnosis:", value: data?.diagnosis, icon: TestTube },
+                                        {
+                                            label: "Last Seizure:",
+                                            value: formatDate(data?.last_seizure),
+                                            icon: CalendarDays,
+                                        },
+                                        {
+                                            label: "Last Seizure Frequency:",
+                                            value: data?.frequency_during_last_seizure,
+                                            icon: FileChartColumnIncreasing,
+                                        },
+                                        { label: "Remarks:", value: data?.remarks, icon: NotepadText },
+                                    ].map(({ icon: Icon, label, value }, index) => (
+                                        <div key={index} className="flex items-center">
+                                            <Icon className="size-4 text-muted-foreground mr-3" />
+                                            <div className="w-28 mr-1">{label}</div>
+                                            <div className="text-muted-foreground"> {value}</div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </CardContent>
+                        </Card>
                     </div>
-
-                    <Separator className="opacity-80" />
 
                     <Tabs defaultValue="consultations">
                         <TabsList>

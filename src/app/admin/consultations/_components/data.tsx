@@ -10,6 +10,7 @@ import { useGetAllConsultations } from "@/hooks/api";
 import { cn } from "@/lib/utils";
 import DataWrapper from "@/components/data-wrapper";
 import { format } from "date-fns";
+import { formatDate } from "@/lib/date-utils";
 
 export default function Data() {
     const { data, isLoading, isError, refetch, isRefetching } = useGetAllConsultations();
@@ -49,9 +50,7 @@ export default function Data() {
                             {(data || []).map((details) => (
                                 <TableRow key={details.id}>
                                     <TableCell>{details.full_name}</TableCell>
-                                    <TableCell>
-                                        {details.date_time ? format(details.date_time, "MMM d, yyyy") : ""}
-                                    </TableCell>
+                                    <TableCell>{details.date_time ? formatDate(details.date_time) : ""}</TableCell>
                                     <TableCell>{details.date_time ? format(details.date_time, "HH:mm") : ""}</TableCell>
                                     <TableCell>{details.doctor_name}</TableCell>
                                     <TableCell>{details.condition_description}</TableCell>
