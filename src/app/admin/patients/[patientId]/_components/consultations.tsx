@@ -44,7 +44,7 @@ export default function Consultations({ patientId }: { patientId: number }) {
                                             <div className="flex flex-col">
                                                 <div className="flex">
                                                     <p className="text-muted-foreground pr-1">Date: </p>
-                                                    {details.last_seizure ? formatDate(details.last_seizure) : "-"}
+                                                    {formatDate(details.last_seizure)}
                                                 </div>
                                                 <div className="flex">
                                                     <p className="text-muted-foreground pr-1">Frequency: </p>
