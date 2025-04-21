@@ -4,9 +4,12 @@ import PasswordPreview from "@/components/password-preview";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CalendarClock, KeyRound, Phone, User2, Activity, AtSign } from "lucide-react";
 import { useGetPatientById } from "@/hooks/api";
+import { useGetConsultationsByPatientId } from "@/hooks/api/consultations";
 
 export default function PatientDetails({ patientId }: { patientId: number }) {
     const { data } = useGetPatientById(Number(patientId));
+    const { data: consultations } = useGetConsultationsByPatientId(Number(patientId));
+    const consultationCount = consultations?.length || 0;
 
     return (
         <div className="grid grid-cols-3 gap-4">
@@ -60,7 +63,9 @@ export default function PatientDetails({ patientId }: { patientId: number }) {
                 <CardContent>
                     <div className="flex flex-col items-center">
                         <Activity className="size-10 text-muted-foreground/70" />
-                        <div className="mt-2 text-muted-foreground">1 consultation record(s) available</div>
+                        <div className="mt-2 text-muted-foreground">
+                            {consultationCount} consultation record{consultationCount !== 1 ? "s" : ""} available
+                        </div>
                         {/* <Button variant="link" size="sm">
                             View Details <ArrowRight />
                         </Button> */}
