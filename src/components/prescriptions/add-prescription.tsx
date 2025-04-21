@@ -6,8 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import AddMedicine from "./add-medicine";
 import { useGetPrescriptionsByConsultationId } from "@/hooks/api/prescriptions";
-import { format } from "date-fns";
-import { formatDate } from "@/lib/date-utils";
+import { formatDate, formatTime } from "@/lib/date-utils";
 
 type AddPrescriptionProps = {
     isOpen: boolean;
@@ -71,15 +70,13 @@ export default function AddPrescription({ isOpen, onClose, consultationId }: Add
                                     <div className="flex items-center gap-1">
                                         <Calendar className="size-4 text-muted-foreground/75" />
                                         <span className="text-foreground">
-                                            {data.consultation.date_time ? formatDate(data.consultation.date_time) : ""}
+                                            {formatDate(data.consultation.date_time)}
                                         </span>
                                     </div>
                                     <div className="flex items-center gap-1">
                                         <Clock className="size-4 text-muted-foreground/75" />
                                         <span className="text-foreground">
-                                            {data.consultation.date_time
-                                                ? format(data.consultation.date_time, "HH:mm")
-                                                : ""}
+                                            {formatTime(data.consultation.date_time)}
                                         </span>
                                     </div>
                                 </div>

@@ -79,7 +79,7 @@ type ConsultationDetails = {
     diagnosis: string | null;
     remarks: string | null;
     last_seizure: string | null;
-    frequency_during_last_seizure: number | string | null;
+    frequency_during_last_seizure: string | null;
     Date: string;
     Time: string;
     status: string | null;
@@ -206,7 +206,7 @@ export type ApiResponse = {
             diagnosis: string | null;
             remarks: string | null;
             last_seizure: string | null;
-            frequency_during_last_seizure: number | string | null;
+            frequency_during_last_seizure: string | null;
             Date: string;
             Time: string;
             status: string | null;

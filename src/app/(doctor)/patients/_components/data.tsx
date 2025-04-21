@@ -5,9 +5,8 @@ import SearchFilter from "@/components/search-filter";
 import { Button } from "@/components/ui/button";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
 import { useGetConsultationsByDoctorId } from "@/hooks/api";
-import { formatDate } from "@/lib/date-utils";
+import { formatDate, formatTime } from "@/lib/date-utils";
 import { cn } from "@/lib/utils";
-import { format } from "date-fns";
 import { RefreshCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -55,8 +54,8 @@ export default function Data({ doctorId }: { doctorId: number }) {
                                             {details.full_name}
                                         </span>
                                     </TableCell>
-                                    <TableCell>{details.date_time ? formatDate(details.date_time) : ""}</TableCell>
-                                    <TableCell>{details.date_time ? format(details.date_time, "HH:mm") : ""}</TableCell>
+                                    <TableCell>{formatDate(details.date_time)}</TableCell>
+                                    <TableCell>{formatTime(details.date_time)}</TableCell>
                                     <TableCell>{details.condition_description}</TableCell>
                                 </TableRow>
                             ))}

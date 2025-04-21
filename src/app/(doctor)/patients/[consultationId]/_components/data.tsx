@@ -3,16 +3,7 @@
 import Header from "@/components/header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-    CalendarClock,
-    Clock,
-    Phone,
-    User2,
-    TestTube,
-    CalendarDays,
-    FileChartColumnIncreasing,
-    NotepadText,
-} from "lucide-react";
+import { CalendarClock, Clock, Phone, User2, CalendarDays, FileChartColumnIncreasing, NotepadText } from "lucide-react";
 import Events from "./events";
 import Consultations from "./consultations";
 import { useGetConsultationById } from "@/hooks/api";
@@ -55,14 +46,13 @@ export default function Data({ consultationId }: { consultationId: number }) {
                                 <CardTitle>Patient Details</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <div className="grid grid-cols-2 gap-3">
+                                <div className="grid grid-cols-1 gap-3">
                                     {[
                                         { label: "Age:", value: data?.age, icon: CalendarClock },
                                         { label: "Phone Number:", value: data?.phoneNumber, icon: Phone },
-                                        { label: "Gender:", value: "-", icon: User2 },
                                         {
                                             label: "Last Visit:",
-                                            value: data?.date_time ? formatDate(data.date_time) : "-",
+                                            value: formatDate(data?.date_time) || "-",
                                             icon: Clock,
                                         },
                                     ].map(({ icon: Icon, label, value }, index) => (
@@ -77,19 +67,21 @@ export default function Data({ consultationId }: { consultationId: number }) {
                         </Card>
                         <Card>
                             <CardHeader>
-                                <CardTitle>Diagnosis Details</CardTitle>
+                                <CardTitle>
+                                    Last Diagnosis:{" "}
+                                    <span className="text-muted-foreground">{data?.diagnosis}</span>{" "}
+                                </CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <div className="grid grid-cols-2 gap-3">
+                                <div className="grid grid-cols-1 gap-3">
                                     {[
-                                        { label: "Diagnosis:", value: data?.diagnosis, icon: TestTube },
                                         {
-                                            label: "Last Seizure:",
+                                            label: "Seizure Date:",
                                             value: formatDate(data?.last_seizure),
                                             icon: CalendarDays,
                                         },
                                         {
-                                            label: "Last Seizure Frequency:",
+                                            label: "Frequency:",
                                             value: data?.frequency_during_last_seizure,
                                             icon: FileChartColumnIncreasing,
                                         },

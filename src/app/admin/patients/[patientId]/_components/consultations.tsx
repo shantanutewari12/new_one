@@ -2,7 +2,7 @@ import DataWrapper from "@/components/data-wrapper";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useGetConsultationsByPatientId } from "@/hooks/api";
-import { formatDate } from "@/lib/date-utils";
+import { formatDate, formatTime } from "@/lib/date-utils";
 
 export default function Consultations({ patientId }: { patientId: number }) {
     const { data, isLoading, isError } = useGetConsultationsByPatientId(patientId);
@@ -33,8 +33,8 @@ export default function Consultations({ patientId }: { patientId: number }) {
                                 {(data || []).map((details) => (
                                     <TableRow key={details.id}>
                                         <TableCell>{details.id}</TableCell>
-                                        <TableCell>{details.Date ? formatDate(details.Date) : "-"}</TableCell>
-                                        <TableCell>{details.Time}</TableCell>
+                                        <TableCell>{formatDate(details.Date)}</TableCell>
+                                        <TableCell>{formatTime(details.Time)}</TableCell>
                                         <TableCell>{details.doctor_name}</TableCell>
                                         <TableCell>{details.condition_description}</TableCell>
                                         <TableCell className="whitespace-normal break-words max-w-[200px]">

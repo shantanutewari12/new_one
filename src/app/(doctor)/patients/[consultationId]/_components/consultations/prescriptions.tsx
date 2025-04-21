@@ -6,9 +6,8 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useGetPrescriptionsByConsultationId } from "@/hooks/api/prescriptions";
 import DataWrapper from "@/components/data-wrapper";
-import { format } from "date-fns";
 import { useGetMedicationTrackingByPatientId } from "@/hooks/api";
-import { formatDate } from "@/lib/date-utils";
+import { formatDate, formatTime } from "@/lib/date-utils";
 
 type PrescriptionsProps = {
     isOpen: boolean;
@@ -131,17 +130,11 @@ export default function Prescriptions({ isOpen, onClose, consultationId }: Presc
                             <div className="flex items-center gap-3 font-normal text-sm">
                                 <div className="flex items-center gap-1">
                                     <Calendar className="size-4 text-muted-foreground/75" />
-                                    <span className="text-foreground">
-                                        {data.consultation.date_time ? formatDate(data.consultation.date_time) : ""}
-                                    </span>
+                                    <span className="text-foreground">{formatDate(data.consultation.date_time)}</span>
                                 </div>
                                 <div className="flex items-center gap-1">
                                     <Clock className="size-4 text-muted-foreground/75" />
-                                    <span className="text-foreground">
-                                        {data.consultation.date_time
-                                            ? format(data.consultation.date_time, "HH:mm")
-                                            : ""}
-                                    </span>
+                                    <span className="text-foreground">{formatTime(data.consultation.date_time)}</span>
                                 </div>
                             </div>
                         )}
@@ -233,7 +226,7 @@ export default function Prescriptions({ isOpen, onClose, consultationId }: Presc
                                                             <div className="flex-1 flex items-center justify-between gap-6 h-9">
                                                                 <div className="flex items-center gap-2">
                                                                     <Calendar className="size-4 text-muted-foreground/75" />
-                                                                    {details.date ? formatDate(details.date) : ""}
+                                                                    {formatDate(details.date)}
                                                                 </div>
 
                                                                 <div className="flex-1 flex items-center justify-end transition-all ease-in-out duration-200 group-data-[state=open]:opacity-0 group-data-[state=open]:pointer-events-none group-data-[state=open]:translate-y-6">
