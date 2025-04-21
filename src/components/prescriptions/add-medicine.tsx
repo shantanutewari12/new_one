@@ -17,8 +17,8 @@ type AddMedicineProps = {
     consultationId?: number | null;
 };
 
-type MedicineDetails = { dosage: string; quantity: number; timeToTake: string };
-const defaultMedicineDetails: MedicineDetails = { dosage: "", quantity: 0, timeToTake: "" };
+type MedicineDetails = { dosage: string; quantity: string; timeToTake: string };
+const defaultMedicineDetails: MedicineDetails = { dosage: "", quantity: "", timeToTake: "" };
 
 export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedicineProps) {
     const [selectedMedicine, setSelectedMedicine] = useState<string | null>(null);
@@ -74,7 +74,7 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
 
         if (
             selectedTimes.morning &&
-            (!morningDetails.dosage || !morningDetails.quantity || !morningDetails.timeToTake)
+            (!morningDetails.dosage || morningDetails.quantity === "" || !morningDetails.timeToTake)
         ) {
             toast.error("Please fill all the details");
             return;
@@ -82,13 +82,13 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
 
         if (
             selectedTimes.afternoon &&
-            (!afternoonDetails.dosage || !afternoonDetails.quantity || !afternoonDetails.timeToTake)
+            (!afternoonDetails.dosage || afternoonDetails.quantity === "" || !afternoonDetails.timeToTake)
         ) {
             toast.error("Please fill all the details");
             return;
         }
 
-        if (selectedTimes.night && (!nightDetails.dosage || !nightDetails.quantity || !nightDetails.timeToTake)) {
+        if (selectedTimes.night && (!nightDetails.dosage || nightDetails.quantity === "" || !nightDetails.timeToTake)) {
             toast.error("Please fill all the details");
             return;
         }
@@ -102,7 +102,7 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                               {
                                   medicineId: Number(selectedMedicine),
                                   dosage: morningDetails.dosage,
-                                  quantity: morningDetails.quantity,
+                                  quantity: Number(morningDetails.quantity),
                                   timeToTake: morningDetails.timeToTake,
                                   unit: "mg",
                                   mealType: "Breakfast",
@@ -114,7 +114,7 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                               {
                                   medicineId: Number(selectedMedicine),
                                   dosage: afternoonDetails.dosage,
-                                  quantity: afternoonDetails.quantity,
+                                  quantity: Number(afternoonDetails.quantity),
                                   timeToTake: afternoonDetails.timeToTake,
                                   unit: "mg",
                                   mealType: "Lunch",
@@ -126,7 +126,7 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                               {
                                   medicineId: Number(selectedMedicine),
                                   dosage: nightDetails.dosage,
-                                  quantity: nightDetails.quantity,
+                                  quantity: Number(nightDetails.quantity),
                                   timeToTake: nightDetails.timeToTake,
                                   unit: "mg",
                                   mealType: "Dinner",
@@ -290,8 +290,8 @@ function MedicineDetails({
     onChange,
 }: {
     label: string;
-    details: { dosage: string; quantity: number; timeToTake: string };
-    onChange: (details: { dosage: string; quantity: number; timeToTake: string }) => void;
+    details: { dosage: string; quantity: string; timeToTake: string };
+    onChange: (details: { dosage: string; quantity: string; timeToTake: string }) => void;
 }) {
     return (
         <div>
@@ -313,7 +313,7 @@ function MedicineDetails({
                         type="number"
                         placeholder="Enter quantity"
                         value={details.quantity}
-                        onChange={(e) => onChange({ ...details, quantity: Number(e.target.value) })}
+                        onChange={(e) => onChange({ ...details, quantity: e.target.value })}
                     />
                 </div>
 
