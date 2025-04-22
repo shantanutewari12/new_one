@@ -9,7 +9,7 @@ import UpdateConsultation from "./update-consultation";
 import { useGetAllConsultations } from "@/hooks/api";
 import { cn } from "@/lib/utils";
 import DataWrapper from "@/components/data-wrapper";
-import { format } from "date-fns";
+import { formatDate, formatTime } from "@/lib/date-utils";
 
 export default function Data() {
     const { data, isLoading, isError, refetch, isRefetching } = useGetAllConsultations();
@@ -53,10 +53,8 @@ export default function Data() {
                             {filteredConsultations.map((details) => (
                                 <TableRow key={details.id}>
                                     <TableCell>{details.full_name}</TableCell>
-                                    <TableCell>
-                                        {details.date_time ? format(details.date_time, "MMM d, yyyy") : ""}
-                                    </TableCell>
-                                    <TableCell>{details.date_time ? format(details.date_time, "HH:mm") : ""}</TableCell>
+                                    <TableCell>{formatDate(details.date_time)}</TableCell>
+                                    <TableCell>{formatTime(details.date_time)}</TableCell>
                                     <TableCell>{details.doctor_name}</TableCell>
                                     <TableCell>{details.condition_description}</TableCell>
                                     <TableCell className="py-2 text-right">
