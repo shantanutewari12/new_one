@@ -13,16 +13,20 @@ import { formatDate, formatTime } from "@/lib/date-utils";
 
 export default function Data() {
     const { data, isLoading, isError, refetch, isRefetching } = useGetAllConsultations();
+    const [searchValue, setSearchValue] = useState("");
     const [actionState, setActionState] = useState<{
         type: "update-details";
         details: NonNullable<typeof data>[number];
     } | null>(null);
 
+    const filteredConsultations =
+        data?.filter((consultation) => consultation.full_name.toLowerCase().includes(searchValue.toLowerCase())) || [];
+
     return (
         <>
             <div className="flex justify-between items-center">
                 <div className="flex-1">
-                    <SearchFilter placeholder="Search by name" />
+                    <SearchFilter placeholder="Search by name" onChange={setSearchValue} value={searchValue} />
                 </div>
 
                 <div className="flex justify-end gap-3">
@@ -46,7 +50,7 @@ export default function Data() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {(data || []).map((details) => (
+                            {filteredConsultations.map((details) => (
                                 <TableRow key={details.id}>
                                     <TableCell>{details.full_name}</TableCell>
                                     <TableCell>{formatDate(details.date_time)}</TableCell>

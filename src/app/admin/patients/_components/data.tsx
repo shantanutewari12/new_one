@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
 import { RefreshCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import RegisterPatient from "./register-patient";
 import PasswordPreview from "@/components/password-preview";
 import { useGetPatients } from "@/hooks/api";
@@ -14,12 +15,16 @@ import DataWrapper from "@/components/data-wrapper";
 export default function Data() {
     const router = useRouter();
     const { data, isLoading, isError, refetch, isRefetching } = useGetPatients({ page: 1, limit: 100 });
+    const [searchValue, setSearchValue] = useState("");
+
+    const filteredPatients =
+        data?.Patients?.filter((patient) => patient.FullName.toLowerCase().includes(searchValue.toLowerCase())) || [];
 
     return (
         <>
             <div className="flex justify-between items-center">
                 <div className="flex-1">
-                    <SearchFilter placeholder="Search by name" />
+                    <SearchFilter placeholder="Search by name" onChange={setSearchValue} value={searchValue} />
                 </div>
 
                 <div className="flex justify-end gap-3">
@@ -45,7 +50,7 @@ export default function Data() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {(data?.Patients || []).map((details) => (
+                            {filteredPatients.map((details) => (
                                 <TableRow
                                     key={details.PersonID}
                                     onClick={() => router.push(`/admin/patients/${details.patient_id}`)}
