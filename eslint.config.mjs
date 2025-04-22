@@ -29,6 +29,13 @@ const eslintConfig = [
             "import/no-unresolved": "error",
             "import/no-cycle": "error",
         },
+        settings: {
+            "import/resolver": {
+                typescript: {
+                    project: "./tsconfig.json",
+                },
+            },
+        },
     },
     {
         ignores: ["node_modules/**", ".next/**", "dist/**", "*.md", "*.json", "!.eslint.config.mjs"],
