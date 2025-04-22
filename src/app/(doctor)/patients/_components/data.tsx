@@ -1,25 +1,37 @@
 "use client";
 
+import { useState } from "react";
 import DataWrapper from "@/components/data-wrapper";
 import SearchFilter from "@/components/search-filter";
 import { Button } from "@/components/ui/button";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
 import { useGetConsultationsByDoctorId } from "@/hooks/api";
-import { formatDate, formatTime } from "@/lib/date-utils";
 import { cn } from "@/lib/utils";
 import { RefreshCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { formatDate, formatTime } from "@/lib/date-utils";
 
 export default function Data({ doctorId }: { doctorId: number }) {
     const router = useRouter();
-
     const { data: consultations, isLoading, isError, refetch, isRefetching } = useGetConsultationsByDoctorId(doctorId);
+    const [searchValue, setSearchValue] = useState("");
+
+    const filteredConsultations =
+        consultations?.filter(
+            (consultation) =>
+                consultation.full_name.toLowerCase().includes(searchValue.toLowerCase()) ||
+                consultation.patient_id.toString().includes(searchValue)
+        ) || [];
 
     return (
         <>
             <div className="flex justify-between items-center">
                 <div className="flex-1">
-                    <SearchFilter placeholder="Search by name" />
+                    <SearchFilter
+                        placeholder="Search by name or patient ID"
+                        onChange={setSearchValue}
+                        value={searchValue}
+                    />
                 </div>
 
                 <div className="flex justify-end gap-3">
@@ -42,7 +54,7 @@ export default function Data({ doctorId }: { doctorId: number }) {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {(consultations || []).map((details) => (
+                            {filteredConsultations.map((details) => (
                                 <TableRow
                                     key={details.id}
                                     onClick={() => router.push(`/patients/${details.id}`)}

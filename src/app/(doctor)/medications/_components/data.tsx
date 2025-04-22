@@ -13,6 +13,7 @@ import { useState } from "react";
 
 export default function Data({ doctorId }: { doctorId: number }) {
     const { data, isLoading, isError, refetch, isRefetching } = useGetPrescriptionsByDoctorId(doctorId);
+    const [searchValue, setSearchValue] = useState("");
 
     const [actionState, setActionState] = useState<{
         type: "update-details";
@@ -20,13 +21,26 @@ export default function Data({ doctorId }: { doctorId: number }) {
         details: NonNullable<typeof data>[number];
     } | null>(null);
 
-    console.log({ data });
+    const filteredData =
+        data?.filter((item) => {
+            const patientNameMatch = item.consultation.full_name.toLowerCase().includes(searchValue.toLowerCase());
+            const patientIdMatch = item.consultation.patient_id.toString().includes(searchValue);
+            const medicineMatch = item.prescriptions.some((prescription) =>
+                prescription.medicine_name.toLowerCase().includes(searchValue.toLowerCase())
+            );
+
+            return patientNameMatch || patientIdMatch || medicineMatch;
+        }) || [];
 
     return (
         <>
             <div className="flex justify-between items-center">
                 <div className="flex-1">
-                    <SearchFilter placeholder="Search by name" />
+                    <SearchFilter
+                        placeholder="Search by name, patient ID or medicine"
+                        onChange={setSearchValue}
+                        value={searchValue}
+                    />
                 </div>
 
                 <div className="flex justify-end gap-3">
@@ -49,7 +63,7 @@ export default function Data({ doctorId }: { doctorId: number }) {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {(data || []).map((details, index) => (
+                            {filteredData.map((details, index) => (
                                 <TableRow key={index} className="group">
                                     <TableCell>{details.consultation.patient_id}</TableCell>
                                     <TableCell>{details.consultation.full_name}</TableCell>
