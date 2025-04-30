@@ -17,8 +17,16 @@ type AddMedicineProps = {
     consultationId?: number | null;
 };
 
-type MedicineDetails = { dosage: string; quantity: string; timeToTake: string };
-const defaultMedicineDetails: MedicineDetails = { dosage: "", quantity: "", timeToTake: "" };
+type MedicineDetails = {
+    dosage: string;
+    quantity: number | undefined;
+    timeToTake: string;
+};
+const defaultMedicineDetails: MedicineDetails = {
+    dosage: "",
+    quantity: undefined,
+    timeToTake: "",
+};
 
 export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedicineProps) {
     const [selectedMedicine, setSelectedMedicine] = useState<string | null>(null);
@@ -74,22 +82,30 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
 
         if (
             selectedTimes.morning &&
-            (!morningDetails.dosage || morningDetails.quantity === "" || !morningDetails.timeToTake)
+            (!morningDetails.dosage || morningDetails.quantity === undefined || !morningDetails.timeToTake)
         ) {
-            toast.error("Please fill all the details");
+            toast.error("Please fill all the details for Morning");
             return;
         }
 
         if (
             selectedTimes.afternoon &&
-            (!afternoonDetails.dosage || afternoonDetails.quantity === "" || !afternoonDetails.timeToTake)
+            (!afternoonDetails.dosage || afternoonDetails.quantity === undefined || !afternoonDetails.timeToTake)
         ) {
-            toast.error("Please fill all the details");
+            toast.error("Please fill all the details for Afternoon");
             return;
         }
 
-        if (selectedTimes.night && (!nightDetails.dosage || nightDetails.quantity === "" || !nightDetails.timeToTake)) {
-            toast.error("Please fill all the details");
+        if (
+            selectedTimes.night &&
+            (!nightDetails.dosage || nightDetails.quantity === undefined || !nightDetails.timeToTake)
+        ) {
+            toast.error("Please fill all the details for Night");
+            return;
+        }
+
+        if (!selectedTimes.morning && !selectedTimes.afternoon && !selectedTimes.night) {
+            toast.error("Please select at least one time");
             return;
         }
 
@@ -97,36 +113,36 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
             {
                 consultationId: consultationId,
                 prescriptionDetails: [
-                    ...(selectedTimes.morning
+                    ...(selectedTimes.morning && morningDetails.quantity !== undefined
                         ? [
                               {
                                   medicineId: Number(selectedMedicine),
                                   dosage: morningDetails.dosage,
-                                  quantity: Number(morningDetails.quantity),
+                                  quantity: morningDetails.quantity,
                                   timeToTake: morningDetails.timeToTake,
                                   unit: "mg",
                                   mealType: "Breakfast",
                               },
                           ]
                         : []),
-                    ...(selectedTimes.afternoon
+                    ...(selectedTimes.afternoon && afternoonDetails.quantity !== undefined
                         ? [
                               {
                                   medicineId: Number(selectedMedicine),
                                   dosage: afternoonDetails.dosage,
-                                  quantity: Number(afternoonDetails.quantity),
+                                  quantity: afternoonDetails.quantity,
                                   timeToTake: afternoonDetails.timeToTake,
                                   unit: "mg",
                                   mealType: "Lunch",
                               },
                           ]
                         : []),
-                    ...(selectedTimes.night
+                    ...(selectedTimes.night && nightDetails.quantity !== undefined
                         ? [
                               {
                                   medicineId: Number(selectedMedicine),
                                   dosage: nightDetails.dosage,
-                                  quantity: Number(nightDetails.quantity),
+                                  quantity: nightDetails.quantity,
                                   timeToTake: nightDetails.timeToTake,
                                   unit: "mg",
                                   mealType: "Dinner",
@@ -290,8 +306,8 @@ function MedicineDetails({
     onChange,
 }: {
     label: string;
-    details: { dosage: string; quantity: string; timeToTake: string };
-    onChange: (details: { dosage: string; quantity: string; timeToTake: string }) => void;
+    details: { dosage: string; quantity: number | undefined; timeToTake: string };
+    onChange: (details: { dosage: string; quantity: number | undefined; timeToTake: string }) => void;
 }) {
     return (
         <div>
@@ -312,8 +328,13 @@ function MedicineDetails({
                     <Input
                         type="number"
                         placeholder="Enter quantity"
-                        value={details.quantity}
-                        onChange={(e) => onChange({ ...details, quantity: e.target.value })}
+                        value={details.quantity ?? ""}
+                        onChange={(e) =>
+                            onChange({
+                                ...details,
+                                quantity: e.target.value === "" ? undefined : Number(e.target.value),
+                            })
+                        }
                     />
                 </div>
 
