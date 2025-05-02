@@ -19,16 +19,11 @@ export type PersonDetails = {
     role_name: UserRole;
 };
 
-type AdminLoginResponse = {
-    message: string;
-    personDetails: PersonDetails;
-};
-
 type LoginResponse = {
     message: string;
     ID: {
         doctor_id: number;
-    };
+    } | null;
     personDetails: PersonDetails;
 };
 
@@ -179,7 +174,6 @@ type MedicationTrackingDetails = {
 export type ApiResponse = {
     auth: {
         login: LoginResponse;
-        adminLogin: AdminLoginResponse;
     };
     patients: {
         paginated: PaginatedPatientsResponse;

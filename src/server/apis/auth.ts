@@ -10,10 +10,3 @@ export const loginApi = async (data: { username: string; password: string }) => 
         data
     );
 };
-
-export const adminLoginApi = async (data: { username: string; password: string }) => {
-    return await postApi<ApiResponse["auth"]["adminLogin"], { username: string; password: string }>(
-        apiEndpoints.auth.adminLogin,
-        data
-    );
-};
