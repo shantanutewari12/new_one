@@ -11,10 +11,10 @@ export const handleLogin = async (values: TLoginSchema) => {
         throw new Error(validatedFields.error.errors[0]?.message || "Invalid input");
     }
 
-    const { username, password, role } = validatedFields.data;
+    const { username, password } = validatedFields.data;
 
     try {
-        await signIn("credentials", { username, password, role, redirect: false });
+        await signIn("credentials", { username, password, redirect: false });
     } catch (error) {
         if (error instanceof AuthError && error.type === "CredentialsSignin") {
             throw new Error(error.message);

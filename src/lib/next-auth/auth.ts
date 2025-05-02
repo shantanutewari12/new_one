@@ -14,42 +14,21 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
                 if (!validatedFields.success) throw new CredentialsSignin("Invalid credentials");
 
-                const { username, password, role } = validatedFields.data;
-
-                if (role !== "admin" && role !== "doctor") throw new CredentialsSignin("Invalid credentials");
-
-                if (role === "admin") {
-                    const response = await api.auth.adminLoginApi({ username, password }).catch((error) => {
-                        console.log(error.message || "");
-                        throw new Error("Unknown db error occurred");
-                    });
-
-                    if (!response || !response.personDetails) throw new CredentialsSignin("Invalid credentials");
-
-                    return {
-                        id: response.personDetails.PersonID.toString(),
-                        email: response.personDetails.Email,
-                        name: response.personDetails.FullName,
-                        details: response.personDetails,
-                    };
-                }
-
-                // role is doctor
+                const { username, password } = validatedFields.data;
 
                 const response = await api.auth.loginApi({ username, password }).catch((error) => {
                     console.log(error.message || "");
                     throw new Error("Unknown db error occurred");
                 });
 
-                if (!response || !response.personDetails || !response.ID)
-                    throw new CredentialsSignin("Invalid credentials");
+                if (!response || !response.personDetails) throw new CredentialsSignin("Invalid credentials");
 
                 return {
                     id: response.personDetails.PersonID.toString(),
                     email: response.personDetails.Email,
                     name: response.personDetails.FullName,
                     details: response.personDetails,
-                    doctorId: response.ID.doctor_id,
+                    doctorId: response.ID?.doctor_id,
                 };
             },
         }),

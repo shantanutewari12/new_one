@@ -5,7 +5,6 @@ const endpoint = env.API_ENDPOINT;
 export const apiEndpoints = {
     auth: {
         login: `${endpoint}/testing/login`,
-        adminLogin: `${endpoint}/testing/login/admin`,
     },
     patients: {
         paginated: `${endpoint}/testing/getPatients`,
