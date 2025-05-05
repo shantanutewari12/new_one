@@ -1,18 +1,50 @@
 "use client";
 
 import Logo from "@/components/logo";
-import LoginForm from "./_components/login-form";
 import Image from "next/image";
-import { useState } from "react";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { FormControl, FormField, FormItem, FormMessage, Form } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
+import { handleLogin } from "@/server/actions";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { z } from "zod";
 
-const tabs = [
-    { label: "Admin Login", value: "admin" },
-    { label: "Doctor Login", value: "doctor" },
-] as const;
+const LoginSchema = z.object({
+    username: z.string().min(1),
+    password: z.string().min(1),
+});
+
+type TLoginSchema = z.infer<typeof LoginSchema>;
 
 export default function LoginPage() {
-    const [activeTab, setActiveTab] = useState<"admin" | "doctor">("admin");
+    const { mutate: login, isPending } = useMutation({ mutationFn: handleLogin });
+
+    const router = useRouter();
+
+    const form = useForm<TLoginSchema>({
+        resolver: zodResolver(LoginSchema),
+        defaultValues: {
+            username: "",
+            password: "",
+        },
+    });
+
+    function onSubmit(values: TLoginSchema) {
+        login(values, {
+            onError: (error) => {
+                toast.error(error?.message?.split(" Read more")?.[0] || "Something went wrong");
+            },
+            onSuccess: () => {
+                toast.success("Login successful");
+                router.replace("/");
+            },
+        });
+    }
 
     return (
         <div className="relative h-screen overflow-hidden flex items-center justify-center bg-white w-full">
@@ -29,22 +61,63 @@ export default function LoginPage() {
                     <Logo className="size-24" />
                 </div>
                 <div className="w-full px-6 flex flex-col">
-                    <div className="mb-6 w-full bg-blue-200 p-1 rounded-lg grid grid-cols-2 gap-1">
-                        {tabs.map((tab) => (
-                            <div
-                                key={tab.value}
-                                onClick={() => setActiveTab(tab.value)}
-                                className={cn(
-                                    "cursor-pointer transition-all duration-200 hover:bg-blue-300 font-medium text-black text-center rounded-md py-1.5",
-                                    activeTab === tab.value && "bg-white hover:bg-white"
-                                )}
-                            >
-                                {tab.label}
-                            </div>
-                        ))}
-                    </div>
+                    <h2 className="text-lg text-center text-black font-bold mb-6">Welcome Back!</h2>
 
-                    <LoginForm role={activeTab} />
+                    <div>
+                        <Form {...form}>
+                            <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4">
+                                <FormField
+                                    control={form.control}
+                                    name="username"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormControl>
+                                                <Input
+                                                    type="text"
+                                                    disabled={isPending}
+                                                    {...field}
+                                                    placeholder="Enter Username"
+                                                    className="text-sm bg-white dark:bg-white text-black dark:text-black"
+                                                />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name="password"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormControl>
+                                                <PasswordInput
+                                                    disabled={isPending}
+                                                    placeholder="Enter Password"
+                                                    {...field}
+                                                    className="text-sm bg-white dark:bg-white text-black dark:text-black"
+                                                />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+
+                                <Button
+                                    disabled={isPending}
+                                    type="submit"
+                                    className="w-full bg-[#307BC4] hover:bg-[#769cc2]"
+                                >
+                                    Login
+                                </Button>
+
+                                <div className="flex items-center justify-center">
+                                    <Button type="button" variant="link">
+                                        Forgot Password?
+                                    </Button>
+                                </div>
+                            </form>
+                        </Form>
+                    </div>
                 </div>
             </div>
         </div>

@@ -19,16 +19,11 @@ export type PersonDetails = {
     role_name: UserRole;
 };
 
-type AdminLoginResponse = {
-    message: string;
-    personDetails: PersonDetails;
-};
-
 type LoginResponse = {
     message: string;
     ID: {
         doctor_id: number;
-    };
+    } | null;
     personDetails: PersonDetails;
 };
 
@@ -76,6 +71,10 @@ type ConsultationDetails = {
     doctor_id: number;
     doctor_name: string;
     condition_description: string;
+    diagnosis: string | null;
+    remarks: string | null;
+    last_seizure: string | null;
+    frequency_during_last_seizure: string | null;
     Date: string;
     Time: string;
     status: string | null;
@@ -175,7 +174,6 @@ type MedicationTrackingDetails = {
 export type ApiResponse = {
     auth: {
         login: LoginResponse;
-        adminLogin: AdminLoginResponse;
     };
     patients: {
         paginated: PaginatedPatientsResponse;
@@ -199,6 +197,10 @@ export type ApiResponse = {
             doctor_id: number;
             doctor_name: string;
             condition_description: string;
+            diagnosis: string | null;
+            remarks: string | null;
+            last_seizure: string | null;
+            frequency_during_last_seizure: string | null;
             Date: string;
             Time: string;
             status: string | null;

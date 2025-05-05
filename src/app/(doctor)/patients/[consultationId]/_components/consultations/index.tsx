@@ -7,10 +7,10 @@ import { useState } from "react";
 import Prescriptions from "./prescriptions";
 import { useGetConsultationsByPatientId } from "@/hooks/api";
 import DataWrapper from "@/components/data-wrapper";
-import { format } from "date-fns";
 import { useGetPrescriptionsByPatientId } from "@/hooks/api/prescriptions";
 import { Skeleton } from "@/components/ui/skeleton";
 import AddPrescription from "@/components/prescriptions/add-prescription";
+import { formatDate, formatTime } from "@/lib/date-utils";
 
 export default function Consultations({ patientId }: { patientId: number | undefined }) {
     const [isOpen, setIsOpen] = useState(false);
@@ -56,6 +56,9 @@ export default function Consultations({ patientId }: { patientId: number | undef
                             <TableHead>Date</TableHead>
                             <TableHead>Time</TableHead>
                             <TableHead>Condition</TableHead>
+                            <TableHead>Diagnosis</TableHead>
+                            <TableHead>Last Seizure</TableHead>
+                            <TableHead>Remarks</TableHead>
                             <TableHead>Actions</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -63,11 +66,29 @@ export default function Consultations({ patientId }: { patientId: number | undef
                         {(data || []).map((details) => (
                             <TableRow key={details.id}>
                                 <TableCell>{details.id}</TableCell>
-                                <TableCell>
-                                    {details.date_time ? format(details.date_time, "MMM d, yyyy") : ""}
-                                </TableCell>
-                                <TableCell>{details.date_time ? format(details.date_time, "HH:mm") : ""}</TableCell>
+                                <TableCell>{formatDate(details.date_time)}</TableCell>
+                                <TableCell>{formatTime(details.date_time)}</TableCell>
                                 <TableCell>{details.condition_description}</TableCell>
+
+                                <TableCell className="whitespace-normal break-words max-w-[200px]">
+                                    {details.diagnosis}
+                                </TableCell>
+                                <TableCell>
+                                    <div className="flex flex-col">
+                                        <div className="flex">
+                                            <p className="text-muted-foreground pr-1">Date: </p>
+                                            {formatDate(details.last_seizure) || "-"}
+                                        </div>
+                                        <div className="flex">
+                                            <p className="text-muted-foreground pr-1">Frequency: </p>
+                                            {details.frequency_during_last_seizure || "-"}
+                                        </div>
+                                    </div>
+                                </TableCell>
+                                <TableCell className="whitespace-normal break-words max-w-[200px]">
+                                    {details.remarks}
+                                </TableCell>
+
                                 <TableCell className="py-3">
                                     {isPrescriptionsLoading ? (
                                         <Skeleton className="w-40 h-8" />
