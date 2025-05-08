@@ -3,12 +3,23 @@
 import Header from "@/components/header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CalendarClock, Clock, Phone, User2, CalendarDays, FileChartColumnIncreasing, NotepadText } from "lucide-react";
+import {
+    CalendarClock,
+    Clock,
+    Phone,
+    User2,
+    CalendarDays,
+    FileChartColumnIncreasing,
+    NotepadText,
+    ArrowLeft,
+} from "lucide-react";
 import Events from "./events";
 import Consultations from "./consultations";
 import { useGetConsultationById } from "@/hooks/api";
 import DataWrapper from "@/components/data-wrapper";
 import { formatDate } from "@/lib/date-utils";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 export default function Data({ consultationId }: { consultationId: number }) {
     const { data, isLoading, isError } = useGetConsultationById(consultationId);
@@ -22,6 +33,15 @@ export default function Data({ consultationId }: { consultationId: number }) {
                     { label: isLoading ? "Loading..." : data?.full_name || `Consultation ${consultationId}` },
                 ]}
             />
+
+            <div className="p-4">
+                <Link href="/patients">
+                    <Button variant="outline">
+                        <ArrowLeft />
+                        Back to Patients
+                    </Button>
+                </Link>
+            </div>
 
             <div className="flex-1 p-6 px-4 flex flex-col gap-6">
                 <DataWrapper isError={isError} data={data} isLoading={isLoading}>
