@@ -1,8 +1,8 @@
 "use server";
-
 import { getApi, postApi, putApi } from "@/lib/api-utils";
 import { apiEndpoints } from "../config";
 import type { ApiResponse } from "../types";
+import { parse } from "date-fns";
 
 export const getConsultationsByPatientId = async (patientId: number) => {
     return await getApi<ApiResponse["consultations"]["byPatientId"]>(apiEndpoints.consultations.byPatientId(patientId));
@@ -17,20 +17,27 @@ export const createConsultation = async (data: {
     doctorName: string;
     fullName: string;
 }) => {
+    const dateTime = parse(`${data.date} ${data.time}`, "yyyy-MM-dd HH:mm", new Date()).toISOString();
+
     const payload = {
         doctor_name: data.doctorName,
         patient_id: data.patientId,
         full_name: data.fullName,
-        date_time: data.date && data.time ? `${data.date} ${data.time}` : "",
+        date_time: dateTime,
         Date: data.date,
         Time: data.time,
         doctor_id: data.doctorId,
+        diagnosis: null,
+        remarks: null,
+        last_seizure: null,
+        frequency_during_last_seizure: null,
         condition_description: data.description,
     };
-    return await postApi<ApiResponse["consultations"]["createConsultation"], typeof payload>(
+    const result = await postApi<ApiResponse["consultations"]["createConsultation"], typeof payload>(
         apiEndpoints.consultations.createConsultation,
         payload
     );
+    return result;
 };
 
 export const getAllConsultations = async () => {
@@ -46,10 +53,12 @@ export const updateConsultation = async (data: {
     description: string;
     fullName: string;
 }) => {
+    const dateTime = parse(`${data.date} ${data.time}`, "yyyy-MM-dd HH:mm", new Date()).toISOString();
+
     const payload = {
         doctor_name: data.doctorName,
         full_name: data.fullName,
-        date_time: data.date && data.time ? `${data.date} ${data.time}` : "",
+        date_time: dateTime,
         doctor_id: data.doctorId,
         condition_description: data.description,
     };
