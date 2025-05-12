@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { DatePicker } from "@/components/ui/date-picker";
 import { useCreateConsultation, useGetAllDoctors, useGetPatientById } from "@/hooks/api";
 import { toast } from "sonner";
-import { format, parse } from "date-fns";
+import { format } from "date-fns";
 
 export default function CreateConsulation({ patientId }: { patientId: number }) {
     const [isOpen, setIsOpen] = useState(false);
@@ -51,15 +51,17 @@ export default function CreateConsulation({ patientId }: { patientId: number }) 
     };
 
     function onSubmit(values: TCreateConsultationSchema) {
-        const doctor = doctors?.find((doctor) => doctor.doctor_id === Number(values.doctorId));
+        const doctor = doctors?.find((doctor) => doctor.doctor_id.toString() === values.doctorId);
+        if (!doctor) return;
+
         createConsultation(
             {
                 patientId: patientId,
                 doctorId: Number(values.doctorId),
-                date: values.date ? format(values.date, "yyyy-MM-dd") : "",
-                time: values.time ? format(parse(values.time, "HH:mm", new Date()), "HH:mm:ss") : "",
+                date: format(values.date, "yyyy-MM-dd"),
+                time: values.time,
                 description: values.description,
-                doctorName: doctor?.FullName || "",
+                doctorName: doctor.FullName,
                 fullName: patient?.FullName || "",
             },
             {
@@ -67,7 +69,8 @@ export default function CreateConsulation({ patientId }: { patientId: number }) 
                     toast.success("Consultation created successfully");
                     handleClose();
                 },
-                onError: () => {
+                onError: (error) => {
+                    console.error("Error creating consultation:", error);
                     toast.error("Failed to create consultation");
                 },
             }

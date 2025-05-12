@@ -17,8 +17,16 @@ type AddMedicineProps = {
     consultationId?: number | null;
 };
 
-type MedicineDetails = { dosage: string; quantity: number; timeToTake: string };
-const defaultMedicineDetails: MedicineDetails = { dosage: "", quantity: 0, timeToTake: "" };
+type MedicineDetails = {
+    dosage: string;
+    quantity: number | undefined;
+    timeToTake: string;
+};
+const defaultMedicineDetails: MedicineDetails = {
+    dosage: "",
+    quantity: undefined,
+    timeToTake: "",
+};
 
 export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedicineProps) {
     const [selectedMedicine, setSelectedMedicine] = useState<string | null>(null);
@@ -74,22 +82,30 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
 
         if (
             selectedTimes.morning &&
-            (!morningDetails.dosage || !morningDetails.quantity || !morningDetails.timeToTake)
+            (!morningDetails.dosage || morningDetails.quantity === undefined || !morningDetails.timeToTake)
         ) {
-            toast.error("Please fill all the details");
+            toast.error("Please fill all the details for Morning");
             return;
         }
 
         if (
             selectedTimes.afternoon &&
-            (!afternoonDetails.dosage || !afternoonDetails.quantity || !afternoonDetails.timeToTake)
+            (!afternoonDetails.dosage || afternoonDetails.quantity === undefined || !afternoonDetails.timeToTake)
         ) {
-            toast.error("Please fill all the details");
+            toast.error("Please fill all the details for Afternoon");
             return;
         }
 
-        if (selectedTimes.night && (!nightDetails.dosage || !nightDetails.quantity || !nightDetails.timeToTake)) {
-            toast.error("Please fill all the details");
+        if (
+            selectedTimes.night &&
+            (!nightDetails.dosage || nightDetails.quantity === undefined || !nightDetails.timeToTake)
+        ) {
+            toast.error("Please fill all the details for Night");
+            return;
+        }
+
+        if (!selectedTimes.morning && !selectedTimes.afternoon && !selectedTimes.night) {
+            toast.error("Please select at least one time");
             return;
         }
 
@@ -97,7 +113,7 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
             {
                 consultationId: consultationId,
                 prescriptionDetails: [
-                    ...(selectedTimes.morning
+                    ...(selectedTimes.morning && morningDetails.quantity !== undefined
                         ? [
                               {
                                   medicineId: Number(selectedMedicine),
@@ -109,7 +125,7 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                               },
                           ]
                         : []),
-                    ...(selectedTimes.afternoon
+                    ...(selectedTimes.afternoon && afternoonDetails.quantity !== undefined
                         ? [
                               {
                                   medicineId: Number(selectedMedicine),
@@ -121,7 +137,7 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                               },
                           ]
                         : []),
-                    ...(selectedTimes.night
+                    ...(selectedTimes.night && nightDetails.quantity !== undefined
                         ? [
                               {
                                   medicineId: Number(selectedMedicine),
@@ -290,8 +306,8 @@ function MedicineDetails({
     onChange,
 }: {
     label: string;
-    details: { dosage: string; quantity: number; timeToTake: string };
-    onChange: (details: { dosage: string; quantity: number; timeToTake: string }) => void;
+    details: { dosage: string; quantity: number | undefined; timeToTake: string };
+    onChange: (details: { dosage: string; quantity: number | undefined; timeToTake: string }) => void;
 }) {
     return (
         <div>
@@ -312,8 +328,13 @@ function MedicineDetails({
                     <Input
                         type="number"
                         placeholder="Enter quantity"
-                        value={details.quantity}
-                        onChange={(e) => onChange({ ...details, quantity: Number(e.target.value) })}
+                        value={details.quantity ?? ""}
+                        onChange={(e) =>
+                            onChange({
+                                ...details,
+                                quantity: e.target.value === "" ? undefined : Number(e.target.value),
+                            })
+                        }
                     />
                 </div>
 
