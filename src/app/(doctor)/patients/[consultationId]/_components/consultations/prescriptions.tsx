@@ -40,8 +40,10 @@ export default function Prescriptions({ isOpen, onClose, consultationId }: Presc
                 name: string;
                 id: number;
                 times: {
+                    EarlyMorning?: NonNullable<typeof data>["prescriptions"][number];
                     Breakfast?: NonNullable<typeof data>["prescriptions"][number];
                     Lunch?: NonNullable<typeof data>["prescriptions"][number];
+                    Evening?: NonNullable<typeof data>["prescriptions"][number];
                     Dinner?: NonNullable<typeof data>["prescriptions"][number];
                 };
             }
@@ -66,12 +68,14 @@ export default function Prescriptions({ isOpen, onClose, consultationId }: Presc
     }
 
     function getMedicationTracking(trackingData: NonNullable<typeof medicationTrackingData>["tracking"]) {
-        type TimeKey = "morning" | "afternoon" | "night";
+        type TimeKey = "earlyMorning" | "morning" | "afternoon" | "evening" | "night";
 
         type MedicineEntry = {
             name: string;
+            earlyMorning: MedicineStatus | null;
             morning: MedicineStatus | null;
             afternoon: MedicineStatus | null;
+            evening: MedicineStatus | null;
             night: MedicineStatus | null;
         };
         type GroupedData = {
@@ -81,8 +85,10 @@ export default function Prescriptions({ isOpen, onClose, consultationId }: Presc
         };
 
         const timeMap: Record<string, TimeKey> = {
+            EarlyMorning: "earlyMorning",
             Breakfast: "morning",
             Lunch: "afternoon",
+            Evening: "evening",
             Dinner: "night",
         };
 
@@ -102,8 +108,10 @@ export default function Prescriptions({ isOpen, onClose, consultationId }: Presc
             if (!groupedData[date][medName]) {
                 groupedData[date][medName] = {
                     name: medName,
+                    earlyMorning: null,
                     morning: null,
                     afternoon: null,
+                    evening: null,
                     night: null,
                 };
             }
@@ -173,9 +181,11 @@ export default function Prescriptions({ isOpen, onClose, consultationId }: Presc
                                                     <TableHeader>
                                                         <TableRow>
                                                             <TableHead>Medicine</TableHead>
-                                                            <TableHead className="w-44">Morning</TableHead>
-                                                            <TableHead className="w-44">Afternoon</TableHead>
-                                                            <TableHead className="w-44">Night</TableHead>
+                                                            <TableHead className="w-32">Early Morning</TableHead>
+                                                            <TableHead className="w-32">Morning</TableHead>
+                                                            <TableHead className="w-32">Afternoon</TableHead>
+                                                            <TableHead className="w-32">Evening</TableHead>
+                                                            <TableHead className="w-32">Night</TableHead>
                                                         </TableRow>
                                                     </TableHeader>
                                                     <TableBody>
@@ -183,17 +193,27 @@ export default function Prescriptions({ isOpen, onClose, consultationId }: Presc
                                                             (item, index) => (
                                                                 <TableRow key={index}>
                                                                     <TableCell>{item.name}</TableCell>
-                                                                    <TableCell className="w-44">
+                                                                    <TableCell className="w-32">
+                                                                        {item.times.EarlyMorning
+                                                                            ? `${item.times.EarlyMorning.dosage} ${item.times.EarlyMorning.unit}, ${item.times.EarlyMorning.time_to_take}`
+                                                                            : ""}
+                                                                    </TableCell>
+                                                                    <TableCell className="w-32">
                                                                         {item.times.Breakfast
                                                                             ? `${item.times.Breakfast.dosage} ${item.times.Breakfast.unit}, ${item.times.Breakfast.time_to_take}`
                                                                             : ""}
                                                                     </TableCell>
-                                                                    <TableCell className="w-44">
+                                                                    <TableCell className="w-32">
                                                                         {item.times.Lunch
                                                                             ? `${item.times.Lunch.dosage} ${item.times.Lunch.unit}, ${item.times.Lunch.time_to_take}`
                                                                             : ""}
                                                                     </TableCell>
-                                                                    <TableCell className="w-44">
+                                                                    <TableCell className="w-32">
+                                                                        {item.times.Evening
+                                                                            ? `${item.times.Evening.dosage} ${item.times.Evening.unit}, ${item.times.Evening.time_to_take}`
+                                                                            : ""}
+                                                                    </TableCell>
+                                                                    <TableCell className="w-32">
                                                                         {item.times.Dinner
                                                                             ? `${item.times.Dinner.dosage} ${item.times.Dinner.unit}, ${item.times.Dinner.time_to_take}`
                                                                             : ""}
@@ -230,36 +250,88 @@ export default function Prescriptions({ isOpen, onClose, consultationId }: Presc
                                                                 </div>
 
                                                                 <div className="flex-1 flex items-center justify-end transition-all ease-in-out duration-200 group-data-[state=open]:opacity-0 group-data-[state=open]:pointer-events-none group-data-[state=open]:translate-y-6">
-                                                                    <div className="w-44 pl-3.5">
+                                                                    <div className="w-32 pl-1">
+                                                                        <PrescriptionStatus
+                                                                            status={
+                                                                                details.medicines.every(
+                                                                                    (item) =>
+                                                                                        item.earlyMorning === "Taken"
+                                                                                )
+                                                                                    ? "Taken"
+                                                                                    : details.medicines.some(
+                                                                                            (item) =>
+                                                                                                item.earlyMorning ===
+                                                                                                "Missed"
+                                                                                        )
+                                                                                      ? "Missed"
+                                                                                      : null
+                                                                            }
+                                                                        />
+                                                                    </div>
+                                                                    <div className="w-32 pl-1">
                                                                         <PrescriptionStatus
                                                                             status={
                                                                                 details.medicines.every(
                                                                                     (item) => item.morning === "Taken"
                                                                                 )
                                                                                     ? "Taken"
-                                                                                    : "Missed"
+                                                                                    : details.medicines.some(
+                                                                                            (item) =>
+                                                                                                item.morning ===
+                                                                                                "Missed"
+                                                                                        )
+                                                                                      ? "Missed"
+                                                                                      : null
                                                                             }
                                                                         />
                                                                     </div>
-                                                                    <div className="w-44 pl-3.5">
+                                                                    <div className="w-32 pl-1">
                                                                         <PrescriptionStatus
                                                                             status={
                                                                                 details.medicines.every(
                                                                                     (item) => item.afternoon === "Taken"
                                                                                 )
                                                                                     ? "Taken"
-                                                                                    : "Missed"
+                                                                                    : details.medicines.some(
+                                                                                            (item) =>
+                                                                                                item.afternoon ===
+                                                                                                "Missed"
+                                                                                        )
+                                                                                      ? "Missed"
+                                                                                      : null
                                                                             }
                                                                         />
                                                                     </div>
-                                                                    <div className="w-44 pl-3.5">
+                                                                    <div className="w-32 pl-1">
+                                                                        <PrescriptionStatus
+                                                                            status={
+                                                                                details.medicines.every(
+                                                                                    (item) => item.evening === "Taken"
+                                                                                )
+                                                                                    ? "Taken"
+                                                                                    : details.medicines.some(
+                                                                                            (item) =>
+                                                                                                item.evening ===
+                                                                                                "Missed"
+                                                                                        )
+                                                                                      ? "Missed"
+                                                                                      : null
+                                                                            }
+                                                                        />
+                                                                    </div>
+                                                                    <div className="w-32 pl-1">
                                                                         <PrescriptionStatus
                                                                             status={
                                                                                 details.medicines.every(
                                                                                     (item) => item.night === "Taken"
                                                                                 )
                                                                                     ? "Taken"
-                                                                                    : "Missed"
+                                                                                    : details.medicines.some(
+                                                                                            (item) =>
+                                                                                                item.night === "Missed"
+                                                                                        )
+                                                                                      ? "Missed"
+                                                                                      : null
                                                                             }
                                                                         />
                                                                     </div>
@@ -272,8 +344,10 @@ export default function Prescriptions({ isOpen, onClose, consultationId }: Presc
                                                                     <TableHeader>
                                                                         <TableRow>
                                                                             <TableHead>Medicine</TableHead>
+                                                                            <TableHead>Early Morning</TableHead>
                                                                             <TableHead>Morning</TableHead>
                                                                             <TableHead>Afternoon</TableHead>
+                                                                            <TableHead>Evening</TableHead>
                                                                             <TableHead>Night</TableHead>
                                                                         </TableRow>
                                                                     </TableHeader>
@@ -281,20 +355,40 @@ export default function Prescriptions({ isOpen, onClose, consultationId }: Presc
                                                                         {details.medicines.map((item, index) => (
                                                                             <TableRow key={index}>
                                                                                 <TableCell>{item.name}</TableCell>
-                                                                                <TableCell className="w-44 py-2.5">
-                                                                                    <PrescriptionStatus
-                                                                                        status={item.morning}
-                                                                                    />
+                                                                                <TableCell className="w-32 py-2.5">
+                                                                                    <div className="flex justify-start">
+                                                                                        <PrescriptionStatus
+                                                                                            status={item.earlyMorning}
+                                                                                        />
+                                                                                    </div>
                                                                                 </TableCell>
-                                                                                <TableCell className="w-44 py-2.5">
-                                                                                    <PrescriptionStatus
-                                                                                        status={item.afternoon}
-                                                                                    />
+                                                                                <TableCell className="w-32 py-2.5">
+                                                                                    <div className="flex justify-start">
+                                                                                        <PrescriptionStatus
+                                                                                            status={item.morning}
+                                                                                        />
+                                                                                    </div>
                                                                                 </TableCell>
-                                                                                <TableCell className="w-44 py-2.5">
-                                                                                    <PrescriptionStatus
-                                                                                        status={item.night}
-                                                                                    />
+                                                                                <TableCell className="w-32 py-2.5">
+                                                                                    <div className="flex justify-start">
+                                                                                        <PrescriptionStatus
+                                                                                            status={item.afternoon}
+                                                                                        />
+                                                                                    </div>
+                                                                                </TableCell>
+                                                                                <TableCell className="w-32 py-2.5">
+                                                                                    <div className="flex justify-start">
+                                                                                        <PrescriptionStatus
+                                                                                            status={item.evening}
+                                                                                        />
+                                                                                    </div>
+                                                                                </TableCell>
+                                                                                <TableCell className="w-32 py-2.5">
+                                                                                    <div className="flex justify-start">
+                                                                                        <PrescriptionStatus
+                                                                                            status={item.night}
+                                                                                        />
+                                                                                    </div>
                                                                                 </TableCell>
                                                                             </TableRow>
                                                                         ))}
@@ -322,7 +416,7 @@ function PrescriptionStatus({ status }: { status: MedicineStatus | null }) {
         return (
             <Badge
                 variant="outline"
-                className="py-2 w-24 gap-2 [&>svg]:size-4 bg-[#4cd964] dark:bg-[#4cd964]/70 text-white"
+                className="py-1 w-20 gap-1 [&>svg]:size-3 bg-[#4cd964] dark:bg-[#4cd964]/70 text-white text-xs"
             >
                 <CircleCheckBig /> Taken
             </Badge>
@@ -331,7 +425,7 @@ function PrescriptionStatus({ status }: { status: MedicineStatus | null }) {
         return (
             <Badge
                 variant="outline"
-                className="py-2 w-24 gap-2 [&>svg]:size-4 bg-[#ff3b30] dark:bg-[#ff3b30]/70 text-white"
+                className="py-1 w-20 gap-1 [&>svg]:size-3 bg-[#ff3b30] dark:bg-[#ff3b30]/70 text-white text-xs"
             >
                 <CircleX /> Missed
             </Badge>
@@ -340,7 +434,7 @@ function PrescriptionStatus({ status }: { status: MedicineStatus | null }) {
         return (
             <Badge
                 variant="outline"
-                className="py-2 w-24 gap-2 [&>svg]:size-4 bg-gray-100 dark:bg-gray-800 text-muted-foreground"
+                className="py-1 w-20 gap-1 [&>svg]:size-3 bg-gray-100 dark:bg-gray-800 text-muted-foreground text-xs"
             >
                 <Clock /> Pending
             </Badge>
@@ -348,7 +442,7 @@ function PrescriptionStatus({ status }: { status: MedicineStatus | null }) {
     return (
         <Badge
             variant="outline"
-            className="py-2 w-24 gap-2 [&>svg]:size-4 bg-gray-100 dark:bg-gray-800 text-muted-foreground/20"
+            className="py-1 w-20 gap-1 [&>svg]:size-3 bg-gray-100 dark:bg-gray-800 text-muted-foreground/20 text-xs"
         >
             <Circle /> No Data
         </Badge>
