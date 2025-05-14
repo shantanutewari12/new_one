@@ -31,17 +31,23 @@ const defaultMedicineDetails: MedicineDetails = {
 export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedicineProps) {
     const [selectedMedicine, setSelectedMedicine] = useState<string | null>(null);
     const [selectedTimes, setSelectedTimes] = useState<{
+        earlyMorning: boolean;
         morning: boolean;
         afternoon: boolean;
+        evening: boolean;
         night: boolean;
     }>({
+        earlyMorning: true,
         morning: true,
         afternoon: true,
+        evening: true,
         night: true,
     });
 
+    const [earlyMorningDetails, setEarlyMorningDetails] = useState<MedicineDetails>({ ...defaultMedicineDetails });
     const [morningDetails, setMorningDetails] = useState<MedicineDetails>({ ...defaultMedicineDetails });
     const [afternoonDetails, setAfternoonDetails] = useState<MedicineDetails>({ ...defaultMedicineDetails });
+    const [eveningDetails, setEveningDetails] = useState<MedicineDetails>({ ...defaultMedicineDetails });
     const [nightDetails, setNightDetails] = useState<MedicineDetails>({ ...defaultMedicineDetails });
 
     const { data: medicines } = useGetAllMedicines();
@@ -59,12 +65,16 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
     const handleClose = () => {
         setSelectedMedicine(null);
         setSelectedTimes({
+            earlyMorning: true,
             morning: true,
             afternoon: true,
+            evening: true,
             night: true,
         });
+        setEarlyMorningDetails({ ...defaultMedicineDetails });
         setMorningDetails({ ...defaultMedicineDetails });
         setAfternoonDetails({ ...defaultMedicineDetails });
+        setEveningDetails({ ...defaultMedicineDetails });
         setNightDetails({ ...defaultMedicineDetails });
         onClose(false);
     };
@@ -77,6 +87,16 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
 
         if (!selectedMedicine) {
             toast.error("Medicine is required");
+            return;
+        }
+
+        if (
+            selectedTimes.earlyMorning &&
+            (!earlyMorningDetails.dosage ||
+                earlyMorningDetails.quantity === undefined ||
+                !earlyMorningDetails.timeToTake)
+        ) {
+            toast.error("Please fill all the details for Early Morning");
             return;
         }
 
@@ -97,6 +117,14 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
         }
 
         if (
+            selectedTimes.evening &&
+            (!eveningDetails.dosage || eveningDetails.quantity === undefined || !eveningDetails.timeToTake)
+        ) {
+            toast.error("Please fill all the details for Evening");
+            return;
+        }
+
+        if (
             selectedTimes.night &&
             (!nightDetails.dosage || nightDetails.quantity === undefined || !nightDetails.timeToTake)
         ) {
@@ -104,7 +132,13 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
             return;
         }
 
-        if (!selectedTimes.morning && !selectedTimes.afternoon && !selectedTimes.night) {
+        if (
+            !selectedTimes.earlyMorning &&
+            !selectedTimes.morning &&
+            !selectedTimes.afternoon &&
+            !selectedTimes.evening &&
+            !selectedTimes.night
+        ) {
             toast.error("Please select at least one time");
             return;
         }
@@ -113,6 +147,18 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
             {
                 consultationId: consultationId,
                 prescriptionDetails: [
+                    ...(selectedTimes.earlyMorning && earlyMorningDetails.quantity !== undefined
+                        ? [
+                              {
+                                  medicineId: Number(selectedMedicine),
+                                  dosage: earlyMorningDetails.dosage,
+                                  quantity: earlyMorningDetails.quantity,
+                                  timeToTake: earlyMorningDetails.timeToTake,
+                                  unit: "mg",
+                                  mealType: "EarlyMorning",
+                              },
+                          ]
+                        : []),
                     ...(selectedTimes.morning && morningDetails.quantity !== undefined
                         ? [
                               {
@@ -134,6 +180,18 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                                   timeToTake: afternoonDetails.timeToTake,
                                   unit: "mg",
                                   mealType: "Lunch",
+                              },
+                          ]
+                        : []),
+                    ...(selectedTimes.evening && eveningDetails.quantity !== undefined
+                        ? [
+                              {
+                                  medicineId: Number(selectedMedicine),
+                                  dosage: eveningDetails.dosage,
+                                  quantity: eveningDetails.quantity,
+                                  timeToTake: eveningDetails.timeToTake,
+                                  unit: "mg",
+                                  mealType: "Evening",
                               },
                           ]
                         : []),
@@ -214,7 +272,20 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                                     <div>
                                         <div className="grid gap-4">
                                             <Label>Select Times</Label>
-                                            <div className="flex items-center gap-6">
+                                            <div className="flex flex-wrap items-center gap-6">
+                                                <div className="flex items-center gap-2">
+                                                    <Checkbox
+                                                        id="earlyMorning"
+                                                        checked={selectedTimes.earlyMorning}
+                                                        onCheckedChange={() =>
+                                                            setSelectedTimes({
+                                                                ...selectedTimes,
+                                                                earlyMorning: !selectedTimes.earlyMorning,
+                                                            })
+                                                        }
+                                                    />
+                                                    <Label htmlFor="earlyMorning">Early Morning</Label>
+                                                </div>
                                                 <div className="flex items-center gap-2">
                                                     <Checkbox
                                                         id="morning"
@@ -243,6 +314,19 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                                                 </div>
                                                 <div className="flex items-center gap-2">
                                                     <Checkbox
+                                                        id="evening"
+                                                        checked={selectedTimes.evening}
+                                                        onCheckedChange={() =>
+                                                            setSelectedTimes({
+                                                                ...selectedTimes,
+                                                                evening: !selectedTimes.evening,
+                                                            })
+                                                        }
+                                                    />
+                                                    <Label htmlFor="evening">Evening</Label>
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <Checkbox
                                                         id="night"
                                                         checked={selectedTimes.night}
                                                         onCheckedChange={() =>
@@ -258,6 +342,13 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                                         </div>
 
                                         <div className="mt-8 grid gap-6">
+                                            {selectedTimes.earlyMorning && (
+                                                <MedicineDetails
+                                                    label="Early Morning"
+                                                    details={earlyMorningDetails}
+                                                    onChange={setEarlyMorningDetails}
+                                                />
+                                            )}
                                             {selectedTimes.morning && (
                                                 <MedicineDetails
                                                     label="Morning"
@@ -270,6 +361,13 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                                                     label="Afternoon"
                                                     details={afternoonDetails}
                                                     onChange={setAfternoonDetails}
+                                                />
+                                            )}
+                                            {selectedTimes.evening && (
+                                                <MedicineDetails
+                                                    label="Evening"
+                                                    details={eveningDetails}
+                                                    onChange={setEveningDetails}
                                                 />
                                             )}
                                             {selectedTimes.night && (
