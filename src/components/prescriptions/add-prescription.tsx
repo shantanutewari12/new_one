@@ -33,8 +33,10 @@ export default function AddPrescription({ isOpen, onClose, consultationId }: Add
                 name: string;
                 id: number;
                 times: {
+                    EarlyMorning?: NonNullable<typeof data>["prescriptions"][number];
                     Breakfast?: NonNullable<typeof data>["prescriptions"][number];
                     Lunch?: NonNullable<typeof data>["prescriptions"][number];
+                    Evening?: NonNullable<typeof data>["prescriptions"][number];
                     Dinner?: NonNullable<typeof data>["prescriptions"][number];
                 };
             }
@@ -110,22 +112,37 @@ export default function AddPrescription({ isOpen, onClose, consultationId }: Add
                                         <div key={details.id} className="bg-muted/30 border p-4 rounded-lg">
                                             <div className="flex items-center justify-between">
                                                 <div className="font-semibold text-base">{details.name}</div>
-                                                {/* <div className="ml-auto flex items-center gap-2">
-                                                    <Button variant="outline" size="icon">
-                                                        <Pencil />
-                                                    </Button>
-                                                    <Button variant="outline" size="icon">
-                                                        <Trash />
-                                                    </Button>
-                                                </div> */}
                                             </div>
-                                            <div className="mt-3 grid grid-cols-3 gap-x-4">
+                                            <div className="mt-3 grid grid-cols-5 gap-x-4">
+                                                {!!details.times.EarlyMorning ? (
+                                                    <div className="border p-4 rounded-lg bg-background">
+                                                        <div className="text-sm font-medium bg-secondary p-2 rounded-lg text-center">
+                                                            Early Morning
+                                                        </div>
+                                                        <div className="mt-2 flex flex-col gap-2">
+                                                            <Badge variant="outline" className="justify-center">
+                                                                <span className="text-muted-foreground">Qty:</span>{" "}
+                                                                {details.times.EarlyMorning?.quantity}
+                                                            </Badge>
+                                                            <Badge variant="outline" className="justify-center">
+                                                                <span className="text-muted-foreground">Dosage:</span>{" "}
+                                                                {details.times.EarlyMorning?.dosage}{" "}
+                                                                {details.times.EarlyMorning?.unit}
+                                                            </Badge>
+                                                            <Badge variant="outline" className="justify-center">
+                                                                {details.times.EarlyMorning?.time_to_take}
+                                                            </Badge>
+                                                        </div>
+                                                    </div>
+                                                ) : (
+                                                    <div />
+                                                )}
                                                 {!!details.times.Breakfast ? (
                                                     <div className="border p-4 rounded-lg bg-background">
                                                         <div className="text-sm font-medium bg-secondary p-2 rounded-lg text-center">
                                                             Morning
                                                         </div>
-                                                        <div className="mt-2 flex items-center justify-between gap-2">
+                                                        <div className="mt-2 flex flex-col gap-2">
                                                             <Badge variant="outline">
                                                                 <span className="text-muted-foreground">Qty:</span>{" "}
                                                                 {details.times.Breakfast?.quantity}
@@ -148,18 +165,41 @@ export default function AddPrescription({ isOpen, onClose, consultationId }: Add
                                                         <div className="text-sm font-medium bg-secondary p-2 rounded-lg text-center">
                                                             Afternoon
                                                         </div>
-                                                        <div className="mt-2 flex items-center justify-between gap-2">
-                                                            <Badge variant="outline">
+                                                        <div className="mt-2 flex flex-col gap-2">
+                                                            <Badge variant="outline" className="justify-center">
                                                                 <span className="text-muted-foreground">Qty:</span>{" "}
                                                                 {details.times.Lunch?.quantity}
                                                             </Badge>
-                                                            <Badge variant="outline">
+                                                            <Badge variant="outline" className="justify-center">
                                                                 <span className="text-muted-foreground">Dosage:</span>{" "}
                                                                 {details.times.Lunch?.dosage}{" "}
                                                                 {details.times.Lunch?.unit}
                                                             </Badge>
-                                                            <Badge variant="outline">
+                                                            <Badge variant="outline" className="justify-center">
                                                                 {details.times.Lunch?.time_to_take}
+                                                            </Badge>
+                                                        </div>
+                                                    </div>
+                                                ) : (
+                                                    <div />
+                                                )}
+                                                {!!details.times.Evening ? (
+                                                    <div className="border p-4 rounded-lg bg-background">
+                                                        <div className="text-sm font-medium bg-secondary p-2 rounded-lg text-center">
+                                                            Evening
+                                                        </div>
+                                                        <div className="mt-2 flex flex-col gap-2">
+                                                            <Badge variant="outline" className="justify-center">
+                                                                <span className="text-muted-foreground">Qty:</span>{" "}
+                                                                {details.times.Evening?.quantity}
+                                                            </Badge>
+                                                            <Badge variant="outline" className="justify-center">
+                                                                <span className="text-muted-foreground">Dosage:</span>{" "}
+                                                                {details.times.Evening?.dosage}{" "}
+                                                                {details.times.Evening?.unit}
+                                                            </Badge>
+                                                            <Badge variant="outline" className="justify-center">
+                                                                {details.times.Evening?.time_to_take}
                                                             </Badge>
                                                         </div>
                                                     </div>
@@ -171,8 +211,8 @@ export default function AddPrescription({ isOpen, onClose, consultationId }: Add
                                                         <div className="text-sm font-medium bg-secondary p-2 rounded-lg text-center">
                                                             Night
                                                         </div>
-                                                        <div className="mt-2 flex items-center justify-between gap-2">
-                                                            <Badge variant="outline">
+                                                        <div className="mt-2 flex flex-col gap-2">
+                                                            <Badge variant="outline" className="justify-center">
                                                                 <span className="text-muted-foreground">Qty:</span>{" "}
                                                                 {details.times.Dinner?.quantity}
                                                             </Badge>
