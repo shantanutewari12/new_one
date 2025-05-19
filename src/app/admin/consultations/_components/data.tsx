@@ -53,8 +53,8 @@ export default function Data() {
                             {filteredConsultations.map((details) => (
                                 <TableRow key={details.id}>
                                     <TableCell>{details.full_name}</TableCell>
-                                    <TableCell>{formatDate(details.date_time)}</TableCell>
-                                    <TableCell>{formatTime(details.date_time)}</TableCell>
+                                    <TableCell>{formatDate(details.Date)}</TableCell>
+                                    <TableCell>{formatTime(details.Time)}</TableCell>
                                     <TableCell>{details.doctor_name}</TableCell>
                                     <TableCell>{details.condition_description}</TableCell>
                                     <TableCell className="py-2 text-right">
