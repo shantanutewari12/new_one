@@ -417,7 +417,12 @@ function MedicineDetails({
                         type="number"
                         placeholder="Enter dosage"
                         value={details.dosage}
-                        onChange={(e) => onChange({ ...details, dosage: e.target.value })}
+                        onChange={(e) => {
+                            const value = e.target.value;
+                            if (value === "" || Number(value) >= 0) {
+                                onChange({ ...details, dosage: value });
+                            }
+                        }}
                     />
                 </div>
 
@@ -427,12 +432,15 @@ function MedicineDetails({
                         type="number"
                         placeholder="Enter quantity"
                         value={details.quantity ?? ""}
-                        onChange={(e) =>
-                            onChange({
-                                ...details,
-                                quantity: e.target.value === "" ? undefined : Number(e.target.value),
-                            })
-                        }
+                        onChange={(e) => {
+                            const value = e.target.value;
+                            if (value === "" || Number(value) >= 0) {
+                                onChange({
+                                    ...details,
+                                    quantity: value === "" ? undefined : Number(value),
+                                });
+                            }
+                        }}
                     />
                 </div>
 
