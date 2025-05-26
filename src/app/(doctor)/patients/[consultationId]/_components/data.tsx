@@ -72,7 +72,7 @@ export default function Data({ consultationId }: { consultationId: number }) {
                                         { label: "Phone Number:", value: data?.phoneNumber, icon: Phone },
                                         {
                                             label: "Last Visit:",
-                                            value: formatDate(data?.date_time) || "-",
+                                            value: formatDate(data?.Date) || "-",
                                             icon: Clock,
                                         },
                                     ].map(({ icon: Icon, label, value }, index) => (
