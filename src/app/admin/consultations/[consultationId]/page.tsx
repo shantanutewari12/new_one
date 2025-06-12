@@ -1,12 +1,6 @@
 import PatientDetails from "../_components/patient-details";
 
-interface ConsultationDetailPageProps {
-    params: {
-        consultationId: string;
-    };
-}
-
-export default function ConsultationDetailPage({ params }: ConsultationDetailPageProps) {
+export default async function ConsultationDetailPage({ params }: { params: { consultationId: string } }) {
     const consultationId = parseInt(params.consultationId);
 
     return (
