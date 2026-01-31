@@ -68,6 +68,11 @@ export default function RegisterPatient() {
         else handleClose();
     };
 
+    const handlePhoneInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value.replace(/\D/g, "");
+        return value.slice(0, 10);
+    };
+
     return (
         <Sheet open={isOpen} onOpenChange={onOpenChange}>
             <SheetTrigger asChild>
@@ -169,7 +174,17 @@ export default function RegisterPatient() {
                                         Phone Number <span className="text-red-500">*</span>
                                     </FormLabel>
                                     <FormControl>
-                                        <Input disabled={isPending} {...field} />
+                                        <Input
+                                            disabled={isPending}
+                                            {...field}
+                                            type="tel"
+                                            inputMode="numeric"
+                                            maxLength={10}
+                                            onChange={(e) => {
+                                                const sanitizedValue = handlePhoneInput(e);
+                                                field.onChange(sanitizedValue);
+                                            }}
+                                        />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
