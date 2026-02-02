@@ -26,6 +26,7 @@ export default function RegisterPatient() {
 
     const form = useForm<TRegisterPatientSchema>({
         resolver: zodResolver(RegisterPatientSchema),
+        mode: "onChange",
         defaultValues: {
             name: "",
             patientId: "",
@@ -169,7 +170,19 @@ export default function RegisterPatient() {
                                         Phone Number <span className="text-red-500">*</span>
                                     </FormLabel>
                                     <FormControl>
-                                        <Input disabled={isPending} {...field} />
+                                        <Input
+                                            disabled={isPending}
+                                            value={field.value}
+                                            onBlur={field.onBlur}
+                                            name={field.name}
+                                            ref={field.ref}
+                                            onChange={(e) => {
+                                                const value = e.target.value.replace(/\D/g, "").slice(0, 10);
+                                                field.onChange(value);
+                                            }}
+                                            type="tel"
+                                            inputMode="numeric"
+                                        />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
