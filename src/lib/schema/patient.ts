@@ -12,8 +12,7 @@ export const RegisterPatientSchema = z.object({
     phone: z
         .string()
         .min(1, { message: "Phone Number is required" })
-        .regex(/^\d+$/, { message: "Phone number must contain only digits" })
-        .length(10, { message: "Phone number must be exactly 10 digits" }),
+        .regex(/^\d{10}$/, { message: "Phone number must be exactly 10 digits" }),
 });
 
 // types

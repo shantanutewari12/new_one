@@ -26,6 +26,7 @@ export default function RegisterPatient() {
 
     const form = useForm<TRegisterPatientSchema>({
         resolver: zodResolver(RegisterPatientSchema),
+        mode: "onChange",
         defaultValues: {
             name: "",
             patientId: "",
@@ -66,11 +67,6 @@ export default function RegisterPatient() {
     const onOpenChange = (open: boolean) => {
         if (open) setIsOpen(true);
         else handleClose();
-    };
-
-    const handlePhoneInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const value = e.target.value.replace(/\D/g, "");
-        return value.slice(0, 10);
     };
 
     return (
@@ -176,14 +172,16 @@ export default function RegisterPatient() {
                                     <FormControl>
                                         <Input
                                             disabled={isPending}
-                                            {...field}
+                                            value={field.value}
+                                            onBlur={field.onBlur}
+                                            name={field.name}
+                                            ref={field.ref}
+                                            onChange={(e) => {
+                                                const value = e.target.value.replace(/\D/g, "").slice(0, 10);
+                                                field.onChange(value);
+                                            }}
                                             type="tel"
                                             inputMode="numeric"
-                                            maxLength={10}
-                                            onChange={(e) => {
-                                                const sanitizedValue = handlePhoneInput(e);
-                                                field.onChange(sanitizedValue);
-                                            }}
                                         />
                                     </FormControl>
                                     <FormMessage />
