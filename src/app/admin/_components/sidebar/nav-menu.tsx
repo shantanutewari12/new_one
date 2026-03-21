@@ -7,14 +7,11 @@ import {
 } from "@/components/ui/sidebar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import NavItem from "./nav-item";
-import { FileText, UsersRound } from "lucide-react";
+import { UsersRound } from "lucide-react";
 
 const home = {
     title: "Home",
-    items: [
-        { icon: <UsersRound />, title: "Patients", url: "/admin/patients" },
-        { icon: <FileText />, title: "Consultations", url: "/admin/consultations" },
-    ],
+    items: [{ icon: <UsersRound />, title: "Patients", url: "/admin/patients" }],
 };
 
 export default async function NavMenu() {
