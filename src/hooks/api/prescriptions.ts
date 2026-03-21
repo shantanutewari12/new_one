@@ -35,3 +35,13 @@ export const useCreatePrescription = () => {
         },
     });
 };
+
+export const useUpdatePrescription = () => {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: api.prescriptions.updatePrescription,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: queryKeys.prescriptions.all });
+        },
+    });
+};

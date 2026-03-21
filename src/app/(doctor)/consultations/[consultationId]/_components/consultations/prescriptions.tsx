@@ -13,6 +13,7 @@ type PrescriptionsProps = {
     isOpen: boolean;
     onClose(open: boolean): void;
     consultationId?: number | null;
+    isLatest: boolean;
 };
 
 type MedicineStatus = "Taken" | "Missed" | "Pending";
