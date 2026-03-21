@@ -57,7 +57,7 @@ export default function Data({ doctorId }: { doctorId: number }) {
                             {filteredConsultations.map((details) => (
                                 <TableRow
                                     key={details.id}
-                                    onClick={() => router.push(`/patients/${details.id}`)}
+                                    onClick={() => router.push(`/consultations/${details.id}`)}
                                     className="cursor-pointer group"
                                 >
                                     <TableCell>{details.patient_id}</TableCell>

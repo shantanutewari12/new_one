@@ -29,16 +29,16 @@ export default function Data({ consultationId }: { consultationId: number }) {
             <Header
                 breadcrumps={[
                     { label: "Home", href: "#" },
-                    { label: "Patients", href: "/patients" },
+                    { label: "Consultations", href: "/consultations" },
                     { label: isLoading ? "Loading..." : data?.full_name || `Consultation ${consultationId}` },
                 ]}
             />
 
             <div className="p-4">
-                <Link href="/patients">
+                <Link href="/consultations">
                     <Button variant="outline">
                         <ArrowLeft />
-                        Back to Patients
+                        Back to Consultations
                     </Button>
                 </Link>
             </div>

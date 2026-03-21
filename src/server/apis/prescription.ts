@@ -1,6 +1,6 @@
 "use server";
 
-import { getApi, postApi } from "@/lib/api-utils";
+import { getApi, postApi, putApi } from "@/lib/api-utils";
 import { apiEndpoints } from "../config";
 import type { ApiResponse } from "../types";
 
@@ -43,4 +43,25 @@ export const createPrescription = async (data: {
         apiEndpoints.prescriptions.createPrescription,
         payload
     );
+};
+
+export const updatePrescription = async (data: {
+    prescriptionId: number;
+    dosage: string;
+    timeToTake: string;
+    quantity: number;
+    unit: string;
+    mealType: string;
+    medicineId: number;
+}) => {
+    const payload = {
+        dosage: data.dosage,
+        time_to_take: data.timeToTake,
+        quantity: data.quantity,
+        unit: data.unit,
+        meal_type: data.mealType,
+        medicine_id: data.medicineId,
+    };
+
+    return await putApi(apiEndpoints.prescriptions.updatePrescription(data.prescriptionId), payload);
 };
