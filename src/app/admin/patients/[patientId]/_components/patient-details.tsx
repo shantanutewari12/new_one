@@ -87,7 +87,7 @@ export default function PatientDetails({ patientId }: { patientId: number }) {
                         isError={isConsultationsError}
                         data={consultations}
                         noDataText="No consultation records available"
-                        errorText="Failed to load consultation data"
+                        errorText="No consultation added yet"
                     >
                         <div className="flex flex-col items-center">
                             <Activity className="size-10 text-muted-foreground/70" />

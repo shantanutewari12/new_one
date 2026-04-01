@@ -1,30 +1,29 @@
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { useEffect, useState, useMemo } from "react";
-import { toast } from "sonner";
-import { useCreatePrescription, useUpdatePrescription } from "@/hooks/api/prescriptions";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useGetAllMedicines } from "@/hooks/api";
+import { useEffect, useMemo, useState } from "react";
+import { useCreatePrescription, useUpdatePrescription } from "@/hooks/api/prescriptions";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/react-query/query-keys";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+import {
+    type FormType,
+    type Unit,
+    DOSAGE_OPTIONS,
+    FRACTIONS,
+    QUANTITY_OPTIONS,
+    MORNING_TIMES,
+    AFTERNOON_TIMES,
+    EVENING_TIMES,
+    NIGHT_TIMES,
+} from "./add-medicine";
 
-type MedicineDetails = {
-    dosage: string;
-    quantity: number | undefined;
-    timeToTake: string;
-};
-
-const defaultMedicineDetails: MedicineDetails = {
-    dosage: "",
-    quantity: undefined,
-    timeToTake: "",
-};
-
+// ── Types ─────────────────────────────────────────────────────────────────────
 type PrescriptionEntry = {
     prescription_id: number;
     dosage: string;
@@ -34,9 +33,12 @@ type PrescriptionEntry = {
     meal_type: string;
     medicine_id: number;
     medicine_name: string;
+    fraction?: string;
+    before_meal?: number;
+    medicine_type?: string;
 };
 
-type GroupedMedicine = {
+export type GroupedMedicine = {
     medicine_id: number;
     name: string;
     latestPrescriptionId: number;
@@ -56,11 +58,14 @@ type EditMedicineProps = {
     medicine: GroupedMedicine | null;
 };
 
+// ── EditMedicine ──────────────────────────────────────────────────────────────
 export default function EditMedicine({ isOpen, onClose, consultationId, medicine }: EditMedicineProps) {
     const queryClient = useQueryClient();
-    const { mutateAsync: createPrescription, isPending: isCreating } = useCreatePrescription();
-    const { mutateAsync: updatePrescription, isPending: isUpdating } = useUpdatePrescription();
-    const isPending = isCreating || isUpdating;
+    const { mutateAsync: createPrescription } = useCreatePrescription();
+    const { mutateAsync: updatePrescription } = useUpdatePrescription();
+
+    // Local loading state — single source of truth, no race conditions
+    const [isSaving, setIsSaving] = useState(false);
 
     const { data: medicines } = useGetAllMedicines();
     const medicineOptions = useMemo(
@@ -68,449 +73,399 @@ export default function EditMedicine({ isOpen, onClose, consultationId, medicine
         [medicines]
     );
 
+    // ── Card 1 state ──────────────────────────────────────────────────────────
     const [selectedMedicine, setSelectedMedicine] = useState<string | null>(null);
-    const [selectedTimes, setSelectedTimes] = useState({
-        earlyMorning: false,
-        morning: false,
-        afternoon: false,
-        evening: false,
-        night: false,
-    });
-    const [earlyMorningDetails, setEarlyMorningDetails] = useState<MedicineDetails>({ ...defaultMedicineDetails });
-    const [morningDetails, setMorningDetails] = useState<MedicineDetails>({ ...defaultMedicineDetails });
-    const [afternoonDetails, setAfternoonDetails] = useState<MedicineDetails>({ ...defaultMedicineDetails });
-    const [eveningDetails, setEveningDetails] = useState<MedicineDetails>({ ...defaultMedicineDetails });
-    const [nightDetails, setNightDetails] = useState<MedicineDetails>({ ...defaultMedicineDetails });
+    const [dosage, setDosage] = useState<string>("");
+    const [formType, setFormType] = useState<FormType | null>(null);
+    const [unit, setUnit] = useState<Unit | null>(null);
 
+    // ── Card 2 state ──────────────────────────────────────────────────────────
+    const [morningTime, setMorningTime] = useState<string>("");
+    const [afternoonTime, setAfternoonTime] = useState<string>("");
+    const [eveningTime, setEveningTime] = useState<string>("");
+    const [nightTime, setNightTime] = useState<string>("");
+
+    // Global qty / fraction / beforeMeal
+    const [quantity, setQuantity] = useState<string>("");
+    const [fraction, setFraction] = useState<string>("1/3");
+    const [beforeMeal, setBeforeMeal] = useState<boolean>(false);
+
+    // ── Pre-fill when medicine changes ────────────────────────────────────────
     useEffect(() => {
         if (!medicine || !isOpen) return;
 
         setSelectedMedicine(medicine.medicine_id.toString());
-        setSelectedTimes({
-            earlyMorning: !!medicine.times.EarlyMorning,
-            morning: !!medicine.times.Breakfast,
-            afternoon: !!medicine.times.Lunch,
-            evening: !!medicine.times.Evening,
-            night: !!medicine.times.Dinner,
-        });
-        setEarlyMorningDetails(
-            medicine.times.EarlyMorning
-                ? {
-                      dosage: medicine.times.EarlyMorning.dosage,
-                      quantity: medicine.times.EarlyMorning.quantity,
-                      timeToTake: medicine.times.EarlyMorning.time_to_take,
-                  }
-                : { ...defaultMedicineDetails }
-        );
-        setMorningDetails(
-            medicine.times.Breakfast
-                ? {
-                      dosage: medicine.times.Breakfast.dosage,
-                      quantity: medicine.times.Breakfast.quantity,
-                      timeToTake: medicine.times.Breakfast.time_to_take,
-                  }
-                : { ...defaultMedicineDetails }
-        );
-        setAfternoonDetails(
-            medicine.times.Lunch
-                ? {
-                      dosage: medicine.times.Lunch.dosage,
-                      quantity: medicine.times.Lunch.quantity,
-                      timeToTake: medicine.times.Lunch.time_to_take,
-                  }
-                : { ...defaultMedicineDetails }
-        );
-        setEveningDetails(
-            medicine.times.Evening
-                ? {
-                      dosage: medicine.times.Evening.dosage,
-                      quantity: medicine.times.Evening.quantity,
-                      timeToTake: medicine.times.Evening.time_to_take,
-                  }
-                : { ...defaultMedicineDetails }
-        );
-        setNightDetails(
-            medicine.times.Dinner
-                ? {
-                      dosage: medicine.times.Dinner.dosage,
-                      quantity: medicine.times.Dinner.quantity,
-                      timeToTake: medicine.times.Dinner.time_to_take,
-                  }
-                : { ...defaultMedicineDetails }
-        );
+
+        const firstEntry =
+            medicine.times.Breakfast ??
+            medicine.times.Lunch ??
+            medicine.times.Evening ??
+            medicine.times.Dinner ??
+            medicine.times.EarlyMorning;
+
+        if (firstEntry) {
+            setDosage(firstEntry.dosage);
+            setFormType((firstEntry.medicine_type as FormType) ?? "Tablet");
+            setUnit((firstEntry.unit as Unit) ?? "mg");
+            setQuantity(String(firstEntry.quantity));
+            setFraction(firstEntry.fraction ?? "1/3");
+            setBeforeMeal(firstEntry.before_meal === 1);
+        }
+
+        setMorningTime(medicine.times.Breakfast?.time_to_take ?? "");
+        setAfternoonTime(medicine.times.Lunch?.time_to_take ?? "");
+        setEveningTime(medicine.times.Evening?.time_to_take ?? "");
+        setNightTime(medicine.times.Dinner?.time_to_take ?? "");
     }, [medicine, isOpen]);
 
-    const handleOpenChange = (open: boolean) => {
-        if (!open) onClose();
-    };
-
+    // ── Validation ────────────────────────────────────────────────────────────
     function validate() {
         if (!selectedMedicine) {
             toast.error("Please select a medicine");
             return false;
         }
-        if (
-            !selectedTimes.earlyMorning &&
-            !selectedTimes.morning &&
-            !selectedTimes.afternoon &&
-            !selectedTimes.evening &&
-            !selectedTimes.night
-        ) {
-            toast.error("Please select at least one time");
+        if (!dosage) {
+            toast.error("Please select dosage");
             return false;
         }
-        if (
-            selectedTimes.earlyMorning &&
-            (!earlyMorningDetails.dosage ||
-                earlyMorningDetails.quantity === undefined ||
-                !earlyMorningDetails.timeToTake)
-        ) {
-            toast.error("Please fill all details for Early Morning");
+        if (!formType) {
+            toast.error("Please select a form/type");
             return false;
         }
-        if (
-            selectedTimes.morning &&
-            (!morningDetails.dosage || morningDetails.quantity === undefined || !morningDetails.timeToTake)
-        ) {
-            toast.error("Please fill all details for Morning");
+        if (!unit) {
+            toast.error("Please select a unit");
             return false;
         }
-        if (
-            selectedTimes.afternoon &&
-            (!afternoonDetails.dosage || afternoonDetails.quantity === undefined || !afternoonDetails.timeToTake)
-        ) {
-            toast.error("Please fill all details for Afternoon");
+        const anySlot = morningTime || afternoonTime || eveningTime || nightTime;
+        if (!anySlot) {
+            toast.error("Please select at least one time slot");
             return false;
         }
-        if (
-            selectedTimes.evening &&
-            (!eveningDetails.dosage || eveningDetails.quantity === undefined || !eveningDetails.timeToTake)
-        ) {
-            toast.error("Please fill all details for Evening");
-            return false;
-        }
-        if (
-            selectedTimes.night &&
-            (!nightDetails.dosage || nightDetails.quantity === undefined || !nightDetails.timeToTake)
-        ) {
-            toast.error("Please fill all details for Night");
+        if (!quantity) {
+            toast.error("Please select quantity");
             return false;
         }
         return true;
     }
 
+    // ── Save ──────────────────────────────────────────────────────────────────
     async function handleSave() {
         if (!consultationId || !medicine || !selectedMedicine) return;
         if (!validate()) return;
 
+        setIsSaving(true);
+
         const medicineChanged = Number(selectedMedicine) !== medicine.medicine_id;
+
+        const slots = [
+            { time: morningTime, mealType: "Breakfast", existing: medicine.times.Breakfast },
+            { time: afternoonTime, mealType: "Lunch", existing: medicine.times.Lunch },
+            { time: eveningTime, mealType: "Evening", existing: medicine.times.Evening },
+            { time: nightTime, mealType: "Dinner", existing: medicine.times.Dinner },
+        ];
+
+        const activeSlots = slots.filter((s) => s.time);
 
         try {
             if (medicineChanged) {
+                // New medicine selected — create all active slots in one batch call
                 await createPrescription({
                     consultationId,
-                    prescriptionDetails: [
-                        ...(selectedTimes.earlyMorning && earlyMorningDetails.quantity !== undefined
-                            ? [
-                                  {
-                                      medicineId: Number(selectedMedicine),
-                                      dosage: earlyMorningDetails.dosage,
-                                      quantity: earlyMorningDetails.quantity,
-                                      timeToTake: earlyMorningDetails.timeToTake,
-                                      unit: "mg",
-                                      mealType: "EarlyMorning",
-                                  },
-                              ]
-                            : []),
-                        ...(selectedTimes.morning && morningDetails.quantity !== undefined
-                            ? [
-                                  {
-                                      medicineId: Number(selectedMedicine),
-                                      dosage: morningDetails.dosage,
-                                      quantity: morningDetails.quantity,
-                                      timeToTake: morningDetails.timeToTake,
-                                      unit: "mg",
-                                      mealType: "Breakfast",
-                                  },
-                              ]
-                            : []),
-                        ...(selectedTimes.afternoon && afternoonDetails.quantity !== undefined
-                            ? [
-                                  {
-                                      medicineId: Number(selectedMedicine),
-                                      dosage: afternoonDetails.dosage,
-                                      quantity: afternoonDetails.quantity,
-                                      timeToTake: afternoonDetails.timeToTake,
-                                      unit: "mg",
-                                      mealType: "Lunch",
-                                  },
-                              ]
-                            : []),
-                        ...(selectedTimes.evening && eveningDetails.quantity !== undefined
-                            ? [
-                                  {
-                                      medicineId: Number(selectedMedicine),
-                                      dosage: eveningDetails.dosage,
-                                      quantity: eveningDetails.quantity,
-                                      timeToTake: eveningDetails.timeToTake,
-                                      unit: "mg",
-                                      mealType: "Evening",
-                                  },
-                              ]
-                            : []),
-                        ...(selectedTimes.night && nightDetails.quantity !== undefined
-                            ? [
-                                  {
-                                      medicineId: Number(selectedMedicine),
-                                      dosage: nightDetails.dosage,
-                                      quantity: nightDetails.quantity,
-                                      timeToTake: nightDetails.timeToTake,
-                                      unit: "mg",
-                                      mealType: "Dinner",
-                                  },
-                              ]
-                            : []),
-                    ],
+                    prescriptionDetails: activeSlots.map(({ time, mealType }) => ({
+                        medicineId: Number(selectedMedicine),
+                        dosage,
+                        quantity: Number(quantity),
+                        fraction,
+                        timeToTake: time,
+                        unit: unit!,
+                        medicineType: formType!,
+                        mealType,
+                        beforeMeal,
+                        numberOfDays: 30,
+                    })),
                 });
             } else {
-                const mealMap: {
-                    key: keyof typeof medicine.times;
-                    active: boolean;
-                    details: MedicineDetails;
-                    mealType: string;
-                }[] = [
-                    {
-                        key: "EarlyMorning",
-                        active: selectedTimes.earlyMorning,
-                        details: earlyMorningDetails,
-                        mealType: "EarlyMorning",
-                    },
-                    { key: "Breakfast", active: selectedTimes.morning, details: morningDetails, mealType: "Breakfast" },
-                    { key: "Lunch", active: selectedTimes.afternoon, details: afternoonDetails, mealType: "Lunch" },
-                    { key: "Evening", active: selectedTimes.evening, details: eveningDetails, mealType: "Evening" },
-                    { key: "Dinner", active: selectedTimes.night, details: nightDetails, mealType: "Dinner" },
-                ];
-
-                for (const meal of mealMap) {
-                    const existing = medicine.times[meal.key];
-                    if (meal.active && meal.details.quantity !== undefined) {
-                        if (existing) {
-                            await updatePrescription({
-                                prescriptionId: existing.prescription_id,
-                                dosage: meal.details.dosage,
-                                timeToTake: meal.details.timeToTake,
-                                quantity: meal.details.quantity,
-                                unit: "mg",
-                                mealType: meal.mealType,
-                                medicineId: Number(selectedMedicine),
-                            });
-                        } else {
-                            await createPrescription({
-                                consultationId,
-                                prescriptionDetails: [
-                                    {
-                                        medicineId: Number(selectedMedicine),
-                                        dosage: meal.details.dosage,
-                                        quantity: meal.details.quantity,
-                                        timeToTake: meal.details.timeToTake,
-                                        unit: "mg",
-                                        mealType: meal.mealType,
-                                    },
-                                ],
-                            });
-                        }
+                // Same medicine — sequential update/create to avoid race conditions
+                for (const { time, mealType, existing } of activeSlots) {
+                    if (existing) {
+                        await updatePrescription({
+                            prescriptionId: existing.prescription_id,
+                            dosage,
+                            timeToTake: time,
+                            quantity: Number(quantity),
+                            unit: unit!,
+                            mealType,
+                            medicineId: Number(selectedMedicine),
+                            fraction,
+                            numberOfDays: 30,
+                            beforeMeal,
+                            medicineType: formType!,
+                        });
+                    } else {
+                        await createPrescription({
+                            consultationId,
+                            prescriptionDetails: [
+                                {
+                                    medicineId: Number(selectedMedicine),
+                                    dosage,
+                                    quantity: Number(quantity),
+                                    fraction,
+                                    timeToTake: time,
+                                    unit: unit!,
+                                    medicineType: formType!,
+                                    mealType,
+                                    beforeMeal,
+                                    numberOfDays: 30,
+                                },
+                            ],
+                        });
                     }
                 }
             }
 
-            await queryClient.invalidateQueries({ queryKey: queryKeys.prescriptions.all });
-            toast.success("Prescription updated successfully");
+            // Close modal first — instant feedback to user
             onClose();
+            toast.success("Prescription updated successfully");
+
+            // Invalidate in background after modal is already closed
+            queryClient.invalidateQueries({ queryKey: queryKeys.prescriptions.all });
         } catch {
             toast.error("Failed to update prescription");
+        } finally {
+            setIsSaving(false);
         }
     }
 
     return (
-        <Dialog open={isOpen} onOpenChange={handleOpenChange}>
+        <Dialog
+            open={isOpen}
+            onOpenChange={(open) => {
+                if (!open && !isSaving) onClose();
+            }}
+        >
             <DialogContent className="h-full w-[95%] max-h-[min(90%,1000px)] sm:max-w-5xl flex flex-col p-0">
                 <DialogHeader className="p-6 pb-0">
-                    <DialogTitle>Edit Medication</DialogTitle>
+                    <DialogTitle className="text-xl font-semibold">Edit Medication</DialogTitle>
                     <DialogDescription>Update the medicine and dosage schedule.</DialogDescription>
                 </DialogHeader>
 
-                <div className="flex-1 grid overflow-auto pl-6 pr-2">
-                    <ScrollArea className="overflow-hidden pr-4">
-                        <div className="pt-2 pb-10 flex flex-col gap-4">
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>Medicine</CardTitle>
-                                    <CardDescription>You can change the medicine if needed.</CardDescription>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="grid gap-2">
-                                        <Label>Medicine Name</Label>
-                                        <Select
-                                            value={selectedMedicine || ""}
-                                            onValueChange={(value) => setSelectedMedicine(value)}
-                                        >
-                                            <SelectTrigger className="w-full max-w-xs">
-                                                <SelectValue placeholder="Select Medicine" />
+                <ScrollArea className="flex-1 overflow-hidden">
+                    <div className="p-6 space-y-4">
+                        {/* ── Card 1: Medicine info ── */}
+                        <div className="border border-gray-200 rounded-xl p-5">
+                            <div className="flex items-start gap-6">
+                                <div className="space-y-1.5 w-55 shrink-0">
+                                    <Label>Medicine name</Label>
+                                    <Select value={selectedMedicine || ""} onValueChange={setSelectedMedicine}>
+                                        <SelectTrigger className="h-10 w-full rounded-lg border-gray-300 bg-white text-sm">
+                                            <SelectValue placeholder="Select medicine" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {medicineOptions.map((opt) => (
+                                                <SelectItem key={opt.value} value={opt.value}>
+                                                    {opt.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+
+                                <div className="space-y-1.5 w-45 shrink-0">
+                                    <Label>Dosage</Label>
+                                    <Select value={dosage} onValueChange={setDosage}>
+                                        <SelectTrigger className="h-10 w-full rounded-lg border-gray-300 bg-white text-sm">
+                                            <SelectValue placeholder="Dosage" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {DOSAGE_OPTIONS.map((d) => (
+                                                <SelectItem key={d} value={String(d)}>
+                                                    {d}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+
+                                <div className="space-y-1.5">
+                                    <Label>Form/Type</Label>
+                                    <div className="flex flex-col gap-2">
+                                        <div className="flex gap-2">
+                                            {(["Tablet", "Capsule", "Syrup"] as FormType[]).map((f) => (
+                                                <button
+                                                    key={f}
+                                                    type="button"
+                                                    onClick={() => setFormType(f)}
+                                                    className={cn(
+                                                        "h-9 px-4 rounded-full border",
+                                                        formType === f
+                                                            ? "bg-purple-600 text-white border-purple-600"
+                                                            : "bg-white border-gray-300"
+                                                    )}
+                                                >
+                                                    {f}
+                                                </button>
+                                            ))}
+                                        </div>
+                                        <div className="flex gap-2">
+                                            {(["Injection", "Drops"] as FormType[]).map((f) => (
+                                                <button
+                                                    key={f}
+                                                    type="button"
+                                                    onClick={() => setFormType(f)}
+                                                    className={cn(
+                                                        "h-9 px-4 rounded-full border",
+                                                        formType === f
+                                                            ? "bg-purple-600 text-white border-purple-600"
+                                                            : "bg-white border-gray-300"
+                                                    )}
+                                                >
+                                                    {f}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="space-y-1.5">
+                                    <Label>Unit</Label>
+                                    <div className="flex flex-col gap-2">
+                                        <div className="flex gap-2">
+                                            {(["mg", "ml", "mcg", "g"] as Unit[]).map((u) => (
+                                                <button
+                                                    key={u}
+                                                    type="button"
+                                                    onClick={() => setUnit(u)}
+                                                    className={cn(
+                                                        "h-9 px-4 rounded-full border",
+                                                        unit === u
+                                                            ? "bg-purple-600 text-white border-purple-600"
+                                                            : "bg-white border-gray-300"
+                                                    )}
+                                                >
+                                                    {u}
+                                                </button>
+                                            ))}
+                                        </div>
+                                        <div className="flex gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => setUnit("IU")}
+                                                className={cn(
+                                                    "h-9 px-4 rounded-full border",
+                                                    unit === "IU"
+                                                        ? "bg-purple-600 text-white border-purple-600"
+                                                        : "bg-white border-gray-300"
+                                                )}
+                                            >
+                                                IU
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* ── Card 2: Dosage schedule ── */}
+                        <div className="border border-gray-200 rounded-xl p-5 space-y-5">
+                            <div>
+                                <p className="text-base font-semibold text-gray-900">Dosage Schedule</p>
+                                <p className="text-sm text-gray-500">Add a new medication to the prescription</p>
+                            </div>
+
+                            <div className="grid grid-cols-4 gap-6">
+                                {[
+                                    {
+                                        label: "Morning",
+                                        value: morningTime,
+                                        onChange: setMorningTime,
+                                        times: MORNING_TIMES,
+                                    },
+                                    {
+                                        label: "Afternoon",
+                                        value: afternoonTime,
+                                        onChange: setAfternoonTime,
+                                        times: AFTERNOON_TIMES,
+                                    },
+                                    {
+                                        label: "Evening",
+                                        value: eveningTime,
+                                        onChange: setEveningTime,
+                                        times: EVENING_TIMES,
+                                    },
+                                    { label: "Night", value: nightTime, onChange: setNightTime, times: NIGHT_TIMES },
+                                ].map((slot) => (
+                                    <div key={slot.label} className="space-y-1.5">
+                                        <Label className="text-sm font-medium text-gray-700">{slot.label}</Label>
+                                        <Select value={slot.value} onValueChange={slot.onChange}>
+                                            <SelectTrigger className="h-10 w-full rounded-lg border-gray-300 bg-white text-sm">
+                                                <SelectValue placeholder="-" />
                                             </SelectTrigger>
                                             <SelectContent>
-                                                {medicineOptions.map((option) => (
-                                                    <SelectItem key={option.value} value={option.value}>
-                                                        {option.label}
+                                                {slot.times.map((t) => (
+                                                    <SelectItem key={t} value={t}>
+                                                        {t}
                                                     </SelectItem>
                                                 ))}
                                             </SelectContent>
                                         </Select>
                                     </div>
-                                </CardContent>
-                            </Card>
+                                ))}
+                            </div>
 
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle>Dosage Schedule</CardTitle>
-                                    <CardDescription>Update dosage for selected times</CardDescription>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="grid gap-4">
-                                        <Label>Select Times</Label>
-                                        <div className="flex flex-wrap items-center gap-6">
-                                            {[
-                                                { key: "earlyMorning", label: "Early Morning" },
-                                                { key: "morning", label: "Morning" },
-                                                { key: "afternoon", label: "Afternoon" },
-                                                { key: "evening", label: "Evening" },
-                                                { key: "night", label: "Night" },
-                                            ].map(({ key, label }) => (
-                                                <div key={key} className="flex items-center gap-2">
-                                                    <Checkbox
-                                                        id={key}
-                                                        checked={selectedTimes[key as keyof typeof selectedTimes]}
-                                                        onCheckedChange={() =>
-                                                            setSelectedTimes((prev) => ({
-                                                                ...prev,
-                                                                [key]: !prev[key as keyof typeof prev],
-                                                            }))
-                                                        }
-                                                    />
-                                                    <Label htmlFor={key}>{label}</Label>
-                                                </div>
+                            <div className="flex items-end gap-6">
+                                <div className="space-y-1.5 w-65 shrink-0">
+                                    <Label>Quantity</Label>
+                                    <Select value={quantity} onValueChange={setQuantity}>
+                                        <SelectTrigger className="h-10 w-full rounded-lg border-gray-300 bg-white text-sm">
+                                            <SelectValue placeholder="Quantity" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {QUANTITY_OPTIONS.map((q) => (
+                                                <SelectItem key={q} value={String(q)}>
+                                                    {q}
+                                                </SelectItem>
                                             ))}
-                                        </div>
-                                        <div className="mt-4 grid gap-6">
-                                            {selectedTimes.earlyMorning && (
-                                                <MedicineDetailsForm
-                                                    label="Early Morning"
-                                                    details={earlyMorningDetails}
-                                                    onChange={setEarlyMorningDetails}
-                                                />
-                                            )}
-                                            {selectedTimes.morning && (
-                                                <MedicineDetailsForm
-                                                    label="Morning"
-                                                    details={morningDetails}
-                                                    onChange={setMorningDetails}
-                                                />
-                                            )}
-                                            {selectedTimes.afternoon && (
-                                                <MedicineDetailsForm
-                                                    label="Afternoon"
-                                                    details={afternoonDetails}
-                                                    onChange={setAfternoonDetails}
-                                                />
-                                            )}
-                                            {selectedTimes.evening && (
-                                                <MedicineDetailsForm
-                                                    label="Evening"
-                                                    details={eveningDetails}
-                                                    onChange={setEveningDetails}
-                                                />
-                                            )}
-                                            {selectedTimes.night && (
-                                                <MedicineDetailsForm
-                                                    label="Night"
-                                                    details={nightDetails}
-                                                    onChange={setNightDetails}
-                                                />
-                                            )}
-                                        </div>
-                                    </div>
-                                </CardContent>
-                            </Card>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
 
-                            <div className="mt-2 flex justify-end gap-4">
-                                <Button variant="outline" onClick={onClose} disabled={isPending}>
-                                    Cancel
-                                </Button>
-                                <Button disabled={isPending} onClick={handleSave}>
-                                    {isPending ? "Saving..." : "Save Changes"}
-                                </Button>
+                                <div className="w-65 shrink-0">
+                                    <Select value={fraction} onValueChange={setFraction}>
+                                        <SelectTrigger className="h-10 w-full rounded-lg border-gray-300 bg-white text-sm">
+                                            <SelectValue placeholder="Fraction" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {FRACTIONS.map((f) => (
+                                                <SelectItem key={f} value={f}>
+                                                    {f}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+
+                                <div className="flex items-center gap-2 pb-2">
+                                    <Checkbox
+                                        id="edit-beforeMeal"
+                                        checked={beforeMeal}
+                                        onCheckedChange={(checked) => setBeforeMeal(checked === true)}
+                                    />
+                                    <Label htmlFor="edit-beforeMeal">Before meal</Label>
+                                </div>
                             </div>
                         </div>
-                    </ScrollArea>
+                    </div>
+                </ScrollArea>
+
+                <div className="p-6 flex justify-end gap-3">
+                    <Button variant="outline" onClick={onClose} disabled={isSaving}>
+                        Cancel
+                    </Button>
+                    <Button onClick={handleSave} disabled={isSaving}>
+                        {isSaving ? "Saving..." : "Save Changes"}
+                    </Button>
                 </div>
             </DialogContent>
         </Dialog>
-    );
-}
-
-function MedicineDetailsForm({
-    label,
-    details,
-    onChange,
-}: {
-    label: string;
-    details: MedicineDetails;
-    onChange: (details: MedicineDetails) => void;
-}) {
-    return (
-        <div>
-            <p className="text-lg font-semibold">{label}</p>
-            <div className="mt-2 grid grid-cols-3 gap-4">
-                <div className="grid gap-2">
-                    <Label>Dosage</Label>
-                    <Input
-                        type="number"
-                        placeholder="Enter dosage"
-                        value={details.dosage}
-                        onChange={(e) => {
-                            const value = e.target.value;
-                            if (value === "" || Number(value) >= 0) onChange({ ...details, dosage: value });
-                        }}
-                    />
-                </div>
-                <div className="grid gap-2">
-                    <Label>Quantity</Label>
-                    <Input
-                        type="number"
-                        placeholder="Enter quantity"
-                        value={details.quantity ?? ""}
-                        onChange={(e) => {
-                            const value = e.target.value;
-                            if (value === "" || Number(value) >= 0)
-                                onChange({ ...details, quantity: value === "" ? undefined : Number(value) });
-                        }}
-                    />
-                </div>
-                <div className="grid gap-2">
-                    <Label>Time to take</Label>
-                    <Select
-                        value={details.timeToTake}
-                        onValueChange={(value) => onChange({ ...details, timeToTake: value })}
-                    >
-                        <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Select Time" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="Before Meal">Before Meal</SelectItem>
-                            <SelectItem value="After Meal">After Meal</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
-            </div>
-        </div>
     );
 }

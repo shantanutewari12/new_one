@@ -68,7 +68,7 @@ export default function Consultations({ patientId }: { patientId: number | undef
                                     <TableCell>{formatDate(details.Date)}</TableCell>
                                     <TableCell>{formatTime(details.Time)}</TableCell>
                                     <TableCell>{details.condition_description}</TableCell>
-                                    <TableCell className="whitespace-normal break-words max-w-[200px]">
+                                    <TableCell className="whitespace-normal wrap-break-word max-w-50">
                                         {details.diagnosis}
                                     </TableCell>
                                     <TableCell>
@@ -83,7 +83,7 @@ export default function Consultations({ patientId }: { patientId: number | undef
                                             </div>
                                         </div>
                                     </TableCell>
-                                    <TableCell className="whitespace-normal break-words max-w-[200px]">
+                                    <TableCell className="whitespace-normal wrap-break-word max-w-50">
                                         {details.remarks}
                                     </TableCell>
                                     <TableCell className="py-3">
