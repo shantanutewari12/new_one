@@ -4,7 +4,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
 import { ReactQueryProvider } from "@/lib/react-query";
-import { ThemeProvider } from "@/components/theme/theme-provider";
+// import { ThemeProvider } from "@/components/theme/theme-provider";
 import NextAuthSessionProvider from "@/lib/next-auth/provider";
 
 const figtree = Figtree({
@@ -18,7 +18,7 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-    title: "Epilepsy App",
+    title: "EpiHope",
     description:
         "A comprehensive healthcare platform for managing epilepsy treatments, prescriptions, and coordination between doctors, administrators, and patients",
 };
@@ -29,10 +29,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <body className={cn(figtree.variable, jetBrainsMono.variable, "antialiased font-figtree text-sm")}>
                 <ReactQueryProvider>
                     <NextAuthSessionProvider>
-                        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-                            {children}
-                            <Toaster richColors />
-                        </ThemeProvider>
+                        {/* Dark mode disabled - wrap children with ThemeProvider to re-enable */}
+                        {/* <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange> */}
+                        {children}
+                        <Toaster richColors />
+                        {/* </ThemeProvider> */}
                     </NextAuthSessionProvider>
                 </ReactQueryProvider>
             </body>

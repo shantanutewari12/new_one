@@ -3,9 +3,11 @@
 import SearchFilter from "@/components/search-filter";
 import { Button } from "@/components/ui/button";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
-import { Pencil, RefreshCcw } from "lucide-react";
+import { Pencil, RefreshCcw, Pill } from "lucide-react";
 import { useState } from "react";
+import Link from "next/link";
 import UpdateConsultation from "./update-consultation";
+import UpdatePrescription from "@/components/prescriptions/update-prescription";
 import { useGetAllConsultations } from "@/hooks/api";
 import { cn } from "@/lib/utils";
 import DataWrapper from "@/components/data-wrapper";
@@ -15,7 +17,7 @@ export default function Data() {
     const { data, isLoading, isError, refetch, isRefetching } = useGetAllConsultations();
     const [searchValue, setSearchValue] = useState("");
     const [actionState, setActionState] = useState<{
-        type: "update-details";
+        type: "update-details" | "update-prescription";
         details: NonNullable<typeof data>[number];
     } | null>(null);
 
@@ -51,20 +53,72 @@ export default function Data() {
                         </TableHeader>
                         <TableBody>
                             {filteredConsultations.map((details) => (
-                                <TableRow key={details.id}>
-                                    <TableCell>{details.full_name}</TableCell>
-                                    <TableCell>{formatDate(details.date_time)}</TableCell>
-                                    <TableCell>{formatTime(details.date_time)}</TableCell>
-                                    <TableCell>{details.doctor_name}</TableCell>
-                                    <TableCell>{details.condition_description}</TableCell>
-                                    <TableCell className="py-2 text-right">
-                                        <Button
-                                            onClick={() => setActionState({ type: "update-details", details: details })}
-                                            variant="ghost"
-                                            size="icon"
+                                <TableRow key={details.id} className="hover:bg-muted/50">
+                                    <TableCell className="font-medium">
+                                        <Link
+                                            href={`/admin/consultations/${details.id}`}
+                                            className="block w-full cursor-pointer"
                                         >
-                                            <Pencil />
-                                        </Button>
+                                            {details.full_name}
+                                        </Link>
+                                    </TableCell>
+                                    <TableCell>
+                                        <Link
+                                            href={`/admin/consultations/${details.id}`}
+                                            className="block w-full cursor-pointer"
+                                        >
+                                            {formatDate(details.Date)}
+                                        </Link>
+                                    </TableCell>
+                                    <TableCell>
+                                        <Link
+                                            href={`/admin/consultations/${details.id}`}
+                                            className="block w-full cursor-pointer"
+                                        >
+                                            {formatTime(details.Time)}
+                                        </Link>
+                                    </TableCell>
+                                    <TableCell>
+                                        <Link
+                                            href={`/admin/consultations/${details.id}`}
+                                            className="block w-full cursor-pointer"
+                                        >
+                                            {details.doctor_name}
+                                        </Link>
+                                    </TableCell>
+                                    <TableCell>
+                                        <Link
+                                            href={`/admin/consultations/${details.id}`}
+                                            className="block w-full cursor-pointer"
+                                        >
+                                            {details.condition_description}
+                                        </Link>
+                                    </TableCell>
+                                    <TableCell className="py-2 text-right">
+                                        <div className="flex gap-1 justify-end">
+                                            <Button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setActionState({ type: "update-details", details: details });
+                                                }}
+                                                variant="ghost"
+                                                size="icon"
+                                                title="Edit Consultation"
+                                            >
+                                                <Pencil />
+                                            </Button>
+                                            <Button
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setActionState({ type: "update-prescription", details: details });
+                                                }}
+                                                variant="ghost"
+                                                size="icon"
+                                                title="Manage Prescriptions"
+                                            >
+                                                <Pill />
+                                            </Button>
+                                        </div>
                                     </TableCell>
                                 </TableRow>
                             ))}
@@ -80,6 +134,12 @@ export default function Data() {
                 doctorId={actionState?.details.doctor_id}
                 patientName={actionState?.details.full_name}
                 conditionDescription={actionState?.details.condition_description}
+                consultationId={actionState?.details.id}
+            />
+
+            <UpdatePrescription
+                isOpen={actionState?.type === "update-prescription"}
+                onClose={() => setActionState(null)}
                 consultationId={actionState?.details.id}
             />
         </>

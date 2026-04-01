@@ -12,7 +12,7 @@ export default async function Home() {
     }
 
     if (user.details?.role_name === UserRole.DOCTOR) {
-        redirect("/patients");
+        redirect("/consultations");
     }
 
     return <NoAccess />;

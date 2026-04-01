@@ -12,6 +12,7 @@ import {
     FileChartColumnIncreasing,
     NotepadText,
     ArrowLeft,
+    RefreshCw,
 } from "lucide-react";
 import Events from "./events";
 import Consultations from "./consultations";
@@ -20,25 +21,38 @@ import DataWrapper from "@/components/data-wrapper";
 import { formatDate } from "@/lib/date-utils";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/react-query/query-keys";
+import { useState } from "react";
 
 export default function Data({ consultationId }: { consultationId: number }) {
     const { data, isLoading, isError } = useGetConsultationById(consultationId);
+    const queryClient = useQueryClient();
+    const [isRefreshing, setIsRefreshing] = useState(false);
+
+    const handleRefresh = async () => {
+        setIsRefreshing(true);
+        await queryClient.invalidateQueries({
+            queryKey: queryKeys.consultations.byPatientId(data?.patient_id),
+        });
+        setIsRefreshing(false);
+    };
 
     return (
         <div>
             <Header
                 breadcrumps={[
                     { label: "Home", href: "#" },
-                    { label: "Patients", href: "/patients" },
+                    { label: "Consultations", href: "/consultations" },
                     { label: isLoading ? "Loading..." : data?.full_name || `Consultation ${consultationId}` },
                 ]}
             />
 
             <div className="p-4">
-                <Link href="/patients">
+                <Link href="/consultations">
                     <Button variant="outline">
                         <ArrowLeft />
-                        Back to Patients
+                        Back to Consultations
                     </Button>
                 </Link>
             </div>
@@ -72,7 +86,7 @@ export default function Data({ consultationId }: { consultationId: number }) {
                                         { label: "Phone Number:", value: data?.phoneNumber, icon: Phone },
                                         {
                                             label: "Last Visit:",
-                                            value: formatDate(data?.date_time) || "-",
+                                            value: formatDate(data?.Date) || "-",
                                             icon: Clock,
                                         },
                                     ].map(({ icon: Icon, label, value }, index) => (
@@ -119,14 +133,19 @@ export default function Data({ consultationId }: { consultationId: number }) {
                     </div>
 
                     <Tabs defaultValue="consultations">
-                        <TabsList>
-                            <TabsTrigger value="consultations" className="px-4">
-                                Consultation History
-                            </TabsTrigger>
-                            <TabsTrigger value="events" className="px-4">
-                                Patient Events
-                            </TabsTrigger>
-                        </TabsList>
+                        <div className="flex items-center justify-between">
+                            <TabsList>
+                                <TabsTrigger value="consultations" className="px-4">
+                                    Consultation History
+                                </TabsTrigger>
+                                <TabsTrigger value="events" className="px-4">
+                                    Patient Events
+                                </TabsTrigger>
+                            </TabsList>
+                            <Button variant="outline" size="sm" onClick={handleRefresh} disabled={isRefreshing}>
+                                <RefreshCw className={`size-4 ${isRefreshing ? "animate-spin" : ""}`} />
+                            </Button>
+                        </div>
                         <div className="mt-4">
                             <TabsContent value="consultations">
                                 <Consultations patientId={data?.patient_id} />

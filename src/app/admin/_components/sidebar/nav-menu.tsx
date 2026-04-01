@@ -7,13 +7,13 @@ import {
 } from "@/components/ui/sidebar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import NavItem from "./nav-item";
-import { FileText, UsersRound } from "lucide-react";
+import { Pill, UsersRound } from "lucide-react";
 
 const home = {
     title: "Home",
     items: [
         { icon: <UsersRound />, title: "Patients", url: "/admin/patients" },
-        { icon: <FileText />, title: "Consultations", url: "/admin/consultations" },
+        { icon: <Pill />, title: "Medicines", url: "/admin/medicines" },
     ],
 };
 

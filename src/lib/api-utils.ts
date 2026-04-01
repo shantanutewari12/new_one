@@ -38,6 +38,21 @@ export const putApi = async <T, K>(endpoint: string, data: K) => {
     return (await response.json()) as T;
 };
 
+export const postFormDataApi = async <T>(endpoint: string, data: FormData) => {
+    const response = await fetch(endpoint, {
+        method: "POST",
+        body: data,
+        // NOTE: Content-Type header intentionally omitted — browser sets it
+        // automatically with the correct multipart/form-data boundary
+    });
+
+    if (!response.ok) {
+        throw new Error("Failed to create");
+    }
+
+    return (await response.json()) as T;
+};
+
 export const withSearchParams = (url: string, params?: Record<string, unknown>) => {
     if (!params) return url;
 

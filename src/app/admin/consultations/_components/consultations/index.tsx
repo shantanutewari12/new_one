@@ -66,11 +66,11 @@ export default function Consultations({ patientId }: { patientId: number | undef
                         {(data || []).map((details) => (
                             <TableRow key={details.id}>
                                 <TableCell>{details.id}</TableCell>
-                                <TableCell>{formatDate(details.date_time)}</TableCell>
-                                <TableCell>{formatTime(details.date_time)}</TableCell>
+                                <TableCell>{formatDate(details.Date)}</TableCell>
+                                <TableCell>{formatTime(details.Time)}</TableCell>
                                 <TableCell>{details.condition_description}</TableCell>
 
-                                <TableCell className="whitespace-normal break-words max-w-[200px]">
+                                <TableCell className="whitespace-normal wrap-break-word max-w-50">
                                     {details.diagnosis}
                                 </TableCell>
                                 <TableCell>
@@ -85,7 +85,7 @@ export default function Consultations({ patientId }: { patientId: number | undef
                                         </div>
                                     </div>
                                 </TableCell>
-                                <TableCell className="whitespace-normal break-words max-w-[200px]">
+                                <TableCell className="whitespace-normal wrap-break-word max-w-50">
                                     {details.remarks}
                                 </TableCell>
 

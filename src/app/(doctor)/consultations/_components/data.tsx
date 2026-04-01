@@ -57,7 +57,7 @@ export default function Data({ doctorId }: { doctorId: number }) {
                             {filteredConsultations.map((details) => (
                                 <TableRow
                                     key={details.id}
-                                    onClick={() => router.push(`/patients/${details.id}`)}
+                                    onClick={() => router.push(`/consultations/${details.id}`)}
                                     className="cursor-pointer group"
                                 >
                                     <TableCell>{details.patient_id}</TableCell>
@@ -66,8 +66,8 @@ export default function Data({ doctorId }: { doctorId: number }) {
                                             {details.full_name}
                                         </span>
                                     </TableCell>
-                                    <TableCell>{formatDate(details.date_time)}</TableCell>
-                                    <TableCell>{formatTime(details.date_time)}</TableCell>
+                                    <TableCell>{formatDate(details.Date)}</TableCell>
+                                    <TableCell>{formatTime(details.Time)}</TableCell>
                                     <TableCell>{details.condition_description}</TableCell>
                                 </TableRow>
                             ))}

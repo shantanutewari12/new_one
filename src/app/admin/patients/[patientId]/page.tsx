@@ -3,9 +3,8 @@ import Data from "./_components/data";
 import { UserRole } from "@/server";
 import { getCurrentUser } from "@/server/actions";
 
-export default async function PatientDetailsPage({ params }: { params: Promise<{ patientId: string }> }) {
-    const { patientId: patientIdString } = await params;
-    const patientId = Number(patientIdString);
+export default async function PatientDetailsPage({ params }: { params: { patientId: string } }) {
+    const patientId = Number(params.patientId);
 
     const user = await getCurrentUser();
     if (!user) return null;
