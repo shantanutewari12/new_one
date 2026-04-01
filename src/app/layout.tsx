@@ -18,7 +18,7 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-    title: "Epilepsy App",
+    title: "EpiHope",
     description:
         "A comprehensive healthcare platform for managing epilepsy treatments, prescriptions, and coordination between doctors, administrators, and patients",
 };

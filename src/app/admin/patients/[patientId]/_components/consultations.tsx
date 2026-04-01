@@ -6,15 +6,29 @@ import { useGetConsultationsByPatientId } from "@/hooks/api";
 import { formatDate, formatTime } from "@/lib/date-utils";
 import { Badge } from "@/components/ui/badge";
 import Prescriptions from "@/app/(doctor)/consultations/[consultationId]/_components/consultations/prescriptions";
+import { Button } from "@/components/ui/button";
+import { RefreshCw } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/react-query/query-keys";
 
 export default function Consultations({ patientId }: { patientId: number }) {
     const { data, isLoading, isError } = useGetConsultationsByPatientId(patientId);
     const [selectedConsultationId, setSelectedConsultationId] = useState<number | null>(null);
     const [isPrescriptionOpen, setIsPrescriptionOpen] = useState(false);
+    const [isRefreshing, setIsRefreshing] = useState(false);
+    const queryClient = useQueryClient();
 
     const handleViewPrescription = (consultationId: number) => {
         setSelectedConsultationId(consultationId);
         setIsPrescriptionOpen(true);
+    };
+
+    const handleRefresh = async () => {
+        setIsRefreshing(true);
+        await queryClient.invalidateQueries({
+            queryKey: queryKeys.consultations.byPatientId(patientId),
+        });
+        setIsRefreshing(false);
     };
 
     const sortedData = (data || []).slice().sort((a, b) => new Date(b.Date).getTime() - new Date(a.Date).getTime());
@@ -23,8 +37,15 @@ export default function Consultations({ patientId }: { patientId: number }) {
         <>
             <Card>
                 <CardHeader>
-                    <CardTitle>Consultation History</CardTitle>
-                    <CardDescription>All medical consultations by this patient</CardDescription>
+                    <div className="flex items-center justify-between">
+                        <div>
+                            <CardTitle>Consultation History</CardTitle>
+                            <CardDescription>All medical consultations by this patient</CardDescription>
+                        </div>
+                        <Button variant="outline" size="sm" onClick={handleRefresh} disabled={isRefreshing}>
+                            <RefreshCw className={`size-4 ${isRefreshing ? "animate-spin" : ""}`} />
+                        </Button>
+                    </div>
                 </CardHeader>
                 <CardContent>
                     <div>
@@ -51,7 +72,7 @@ export default function Consultations({ patientId }: { patientId: number }) {
                                             <TableCell>{formatTime(details.Time)}</TableCell>
                                             <TableCell>{details.doctor_name}</TableCell>
                                             <TableCell>{details.condition_description}</TableCell>
-                                            <TableCell className="whitespace-normal break-words max-w-[200px]">
+                                            <TableCell className="whitespace-normal wrap-break-word max-w-50">
                                                 {details.diagnosis}
                                             </TableCell>
                                             <TableCell>
@@ -66,7 +87,7 @@ export default function Consultations({ patientId }: { patientId: number }) {
                                                     </div>
                                                 </div>
                                             </TableCell>
-                                            <TableCell className="whitespace-normal break-words max-w-[200px]">
+                                            <TableCell className="whitespace-normal wrap-break-word max-w-50">
                                                 {details.remarks}
                                             </TableCell>
                                             <TableCell>

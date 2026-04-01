@@ -67,6 +67,7 @@ type ConsultationDetails = {
     age: number | null;
     address: string | null;
     phone_number: string;
+    phoneNumber?: string; // /consultation/:id mein alag field name aata hai
     date_time: string;
     doctor_id: number;
     doctor_name: string;
@@ -78,6 +79,8 @@ type ConsultationDetails = {
     Date: string;
     Time: string;
     status: string | null;
+    updateTill?: number;
+    row_num?: number;
 };
 
 type DoctorDetails = {
@@ -97,13 +100,9 @@ type CreateConsultationResponse = {
     consultation_id: number;
 };
 
-type AllConsultationsResponse = (ConsultationDetails & {
-    row_num: number;
-})[];
+type AllConsultationsResponse = ConsultationDetails[];
 
-type ConsultationByDoctorIdResponse = (ConsultationDetails & {
-    row_num: number;
-})[];
+type ConsultationByDoctorIdResponse = ConsultationDetails[];
 
 type EventDetails = {
     event_id: number;
@@ -138,12 +137,18 @@ type MedicineDetails = {
     medicine_id: number;
     name: string;
     type: string;
+    unit: string | null;
     manufacturer: string;
-    description: string;
+    description: string | null;
     price: string;
     available_quantity: number;
     created_at: string;
     updated_at: string;
+    Image: string | null;
+};
+
+type CreateMedicineResponse = {
+    message: string;
 };
 
 type CreatePrescriptionResponse = {
@@ -186,25 +191,7 @@ export type ApiResponse = {
         getAll: AllConsultationsResponse;
         updateConsultation: { message: string };
         getByDoctorId: ConsultationByDoctorIdResponse;
-        getById: {
-            id: number;
-            patient_id: number;
-            full_name: string;
-            age: number | null;
-            address: string | null;
-            phoneNumber: string;
-            date_time: string;
-            doctor_id: number;
-            doctor_name: string;
-            condition_description: string;
-            diagnosis: string | null;
-            remarks: string | null;
-            last_seizure: string | null;
-            frequency_during_last_seizure: string | null;
-            Date: string;
-            Time: string;
-            status: string | null;
-        };
+        getById: ConsultationDetails;
     };
     doctors: {
         getDoctors: DoctorDetails[];
@@ -254,6 +241,7 @@ export type ApiResponse = {
     };
     medicines: {
         getAll: MedicineDetails[];
+        createMedicine: CreateMedicineResponse;
     };
     medicationTracking: {
         byPatientId: MedicationTrackingDetails;
