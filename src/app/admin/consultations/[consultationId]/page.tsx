@@ -1,7 +1,8 @@
 import PatientDetails from "../_components/patient-details";
 
-export default async function ConsultationDetailPage({ params }: { params: { consultationId: string } }) {
-    const consultationId = parseInt(params.consultationId);
+export default async function ConsultationDetailPage({ params }: { params: Promise<{ consultationId: string }> }) {
+    const { consultationId: consultationIdString } = await params;
+    const consultationId = parseInt(consultationIdString);
 
     return (
         <div>
