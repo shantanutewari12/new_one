@@ -14,7 +14,7 @@ import DataWrapper from "@/components/data-wrapper";
 
 export default function Data() {
     const router = useRouter();
-    const { data, isLoading, isError, refetch, isRefetching } = useGetPatients({ page: 1, limit: 100 });
+    const { data, isLoading, isError, refetch, isRefetching } = useGetPatients({ page: 1, limit: 200 });
     const [searchValue, setSearchValue] = useState("");
 
     const filteredPatients =
