@@ -32,9 +32,14 @@ export default function Data({ consultationId }: { consultationId: number }) {
 
     const handleRefresh = async () => {
         setIsRefreshing(true);
-        await queryClient.invalidateQueries({
-            queryKey: queryKeys.consultations.byPatientId(data?.patient_id),
-        });
+        await Promise.all([
+            queryClient.invalidateQueries({
+                queryKey: queryKeys.consultations.byPatientId(data?.patient_id),
+            }),
+            queryClient.invalidateQueries({
+                queryKey: queryKeys.events.byPatientId(data?.patient_id),
+            }),
+        ]);
         setIsRefreshing(false);
     };
 
