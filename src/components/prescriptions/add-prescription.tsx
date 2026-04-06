@@ -9,6 +9,8 @@ import EditMedicine, { type GroupedMedicine } from "./edit-medicine";
 import { useGetPrescriptionsByConsultationId } from "@/hooks/api/prescriptions";
 import { useGetMedicationTrackingByPatientId } from "@/hooks/api";
 import { formatDate, formatTime } from "@/lib/date-utils";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type AddPrescriptionProps = {
     isOpen: boolean;
@@ -33,6 +35,17 @@ type PrescriptionEntry = {
 
 type MedicineStatus = "Taken" | "Missed" | "Pending";
 
+type TrackingEntry = {
+    medicine_name: string;
+    meal_type: string;
+    status: string;
+};
+
+type DateGroup = {
+    date: string;
+    entries: TrackingEntry[];
+};
+
 const MEDICINE_TYPE_STYLES: Record<string, string> = {
     Tablet: "border-blue-400   text-blue-700   bg-blue-50",
     Capsule: "border-violet-400 text-violet-700 bg-violet-50",
@@ -40,6 +53,14 @@ const MEDICINE_TYPE_STYLES: Record<string, string> = {
     Injection: "border-rose-400   text-rose-700   bg-rose-50",
     Drops: "border-teal-400   text-teal-700   bg-teal-50",
 };
+
+const SLOT_CONFIG: { key: keyof GroupedMedicine["times"]; label: string; mealType: string }[] = [
+    { key: "EarlyMorning", label: "Early Morning", mealType: "earlymorning" },
+    { key: "Breakfast", label: "Morning", mealType: "breakfast" },
+    { key: "Lunch", label: "Afternoon", mealType: "lunch" },
+    { key: "Evening", label: "Evening", mealType: "evening" },
+    { key: "Dinner", label: "Night", mealType: "dinner" },
+];
 
 function MedicineTypeBadge({ type }: { type?: string }) {
     if (!type) return null;
@@ -89,14 +110,6 @@ function PrescriptionStatus({ status }: { status: MedicineStatus | null }) {
     );
 }
 
-const SLOT_CONFIG: { key: keyof GroupedMedicine["times"]; label: string; mealType: string }[] = [
-    { key: "EarlyMorning", label: "Early Morning", mealType: "earlymorning" },
-    { key: "Breakfast", label: "Morning", mealType: "breakfast" },
-    { key: "Lunch", label: "Afternoon", mealType: "lunch" },
-    { key: "Evening", label: "Evening", mealType: "evening" },
-    { key: "Dinner", label: "Night", mealType: "dinner" },
-];
-
 export default function AddPrescription({ isOpen, onClose, consultationId, isLatest = false }: AddPrescriptionProps) {
     const { data, isLoading, isError } = useGetPrescriptionsByConsultationId(consultationId);
     const { data: medicationTrackingData } = useGetMedicationTrackingByPatientId(data?.consultation.patient_id);
@@ -122,26 +135,9 @@ export default function AddPrescription({ isOpen, onClose, consultationId, isLat
     };
 
     const handleCloseAddMedicine = (_open: boolean, addedMedicineId?: number) => {
-        if (addedMedicineId) {
-            setPriorityMedicineId(addedMedicineId);
-        }
+        if (addedMedicineId) setPriorityMedicineId(addedMedicineId);
         setIsAddMedicineOpen(false);
     };
-
-    function buildTrackingLookup(): Map<string, MedicineStatus> {
-        const lookup = new Map<string, MedicineStatus>();
-        if (!medicationTrackingData?.tracking) return lookup;
-
-        medicationTrackingData.tracking.forEach((entry) => {
-            const key = `${entry.medicine_name}_${entry.meal_type?.toLowerCase()}`;
-            const normalized = entry.status
-                ? ((entry.status.charAt(0).toUpperCase() + entry.status.slice(1).toLowerCase()) as MedicineStatus)
-                : null;
-            if (normalized) lookup.set(key, normalized);
-        });
-
-        return lookup;
-    }
 
     function getGroupedPrescriptions(prescriptions: PrescriptionEntry[]): GroupedMedicine[] {
         const sorted = [...prescriptions].sort((a, b) => b.prescription_id - a.prescription_id);
@@ -171,8 +167,39 @@ export default function AddPrescription({ isOpen, onClose, consultationId, isLat
         });
     }
 
-    const trackingLookup = buildTrackingLookup();
+    function getTrackingByDate(): DateGroup[] {
+        if (!medicationTrackingData?.tracking) return [];
+
+        const dateMap = new Map<string, TrackingEntry[]>();
+
+        for (const entry of medicationTrackingData.tracking) {
+            const date = entry.medication_date?.split("T")[0] ?? "Unknown";
+            if (!dateMap.has(date)) dateMap.set(date, []);
+            dateMap.get(date)!.push({
+                medicine_name: entry.medicine_name,
+                meal_type: entry.meal_type,
+                status: entry.status,
+            });
+        }
+
+        return Array.from(dateMap.entries())
+            .sort(([a], [b]) => b.localeCompare(a))
+            .map(([date, entries]) => ({ date, entries }));
+    }
+
+    function getStatusForSlot(entries: TrackingEntry[], medicineName: string, mealType: string): MedicineStatus | null {
+        const match = entries.find(
+            (e) => e.medicine_name === medicineName && e.meal_type.toLowerCase() === mealType.toLowerCase()
+        );
+        if (!match) return null;
+        const s = match.status;
+        return (s.charAt(0).toUpperCase() + s.slice(1).toLowerCase()) as MedicineStatus;
+    }
+
     const groupedPrescriptions = getGroupedPrescriptions(data?.prescriptions || []);
+    const trackingByDate = getTrackingByDate();
+    const medicineNames = groupedPrescriptions.map((m) => m.name);
+
     const medicineToEdit =
         editingMedicineId !== null
             ? (groupedPrescriptions.find((m) => m.medicine_id === editingMedicineId) ?? null)
@@ -235,11 +262,6 @@ export default function AddPrescription({ isOpen, onClose, consultationId, isLat
                                     const unit = firstEntry?.unit ?? "";
                                     const presentSlots = SLOT_CONFIG.filter(({ key }) => !!details.times[key]);
 
-                                    const isInTracking =
-                                        medicationTrackingData?.tracking?.some(
-                                            (t) => t.medicine_name === details.name
-                                        ) ?? false;
-
                                     return (
                                         <div key={details.medicine_id} className="bg-muted/30 border p-4 rounded-lg">
                                             <div className="flex items-center justify-between">
@@ -265,7 +287,7 @@ export default function AddPrescription({ isOpen, onClose, consultationId, isLat
                                                     gridTemplateColumns: `repeat(${presentSlots.length}, minmax(0, 1fr))`,
                                                 }}
                                             >
-                                                {presentSlots.map(({ key, label, mealType }) => {
+                                                {presentSlots.map(({ key, label }) => {
                                                     const entry = details.times[key];
                                                     if (!entry) return null;
 
@@ -274,27 +296,14 @@ export default function AddPrescription({ isOpen, onClose, consultationId, isLat
                                                             ? entry.fraction
                                                             : null;
 
-                                                    const trackingKey = `${details.name}_${mealType}`;
-                                                    const trackingStatus = trackingLookup.get(trackingKey);
-
-                                                    const status: MedicineStatus | null = !isInTracking
-                                                        ? "Pending"
-                                                        : (trackingStatus ?? null);
-
                                                     return (
                                                         <div
                                                             key={key}
                                                             className="border p-4 rounded-lg bg-background flex flex-col gap-1.5"
                                                         >
-                                                            {/* Time label */}
                                                             <div className="text-sm font-medium bg-secondary p-2 rounded-lg text-center">
                                                                 {label}
                                                             </div>
-                                                            {/* Status badge — time ke neeche, left aligned, prescriptions.tsx style */}
-                                                            <div className="flex justify-start">
-                                                                <PrescriptionStatus status={status} />
-                                                            </div>
-                                                            {/* Dosage details */}
                                                             <Badge variant="outline" className="justify-center text-xs">
                                                                 <span className="text-muted-foreground mr-1">Qty:</span>
                                                                 {entry.quantity}
@@ -335,6 +344,125 @@ export default function AddPrescription({ isOpen, onClose, consultationId, isLat
                                         </div>
                                     );
                                 })}
+
+                                {trackingByDate.length > 0 && (
+                                    <div className="mt-2">
+                                        <div className="text-lg font-semibold mb-3">Tracking History</div>
+                                        <Accordion type="multiple" className="w-full flex flex-col gap-3">
+                                            {trackingByDate.map(({ date, entries }) => {
+                                                const summarySlots = SLOT_CONFIG.filter(({ mealType }) =>
+                                                    entries.some(
+                                                        (e) => e.meal_type.toLowerCase() === mealType.toLowerCase()
+                                                    )
+                                                );
+
+                                                return (
+                                                    <AccordionItem
+                                                        key={date}
+                                                        value={date}
+                                                        className="rounded-lg border bg-background px-4 py-1"
+                                                    >
+                                                        <AccordionTrigger className="py-2 leading-6 hover:no-underline group">
+                                                            <div className="flex-1 flex items-center justify-between gap-6 h-9">
+                                                                <div className="flex items-center gap-2 text-sm">
+                                                                    <Calendar className="size-4 text-muted-foreground/75" />
+                                                                    {new Date(date).toLocaleDateString("en-IN", {
+                                                                        day: "2-digit",
+                                                                        month: "short",
+                                                                        year: "numeric",
+                                                                    })}
+                                                                </div>
+
+                                                                {/* Collapsed summary — w-44 fixed width to align with table columns */}
+                                                                <div className="flex-1 flex items-center justify-end transition-all ease-in-out duration-200 group-data-[state=open]:opacity-0 group-data-[state=open]:pointer-events-none group-data-[state=open]:translate-y-6">
+                                                                    {summarySlots.map(({ mealType }) => {
+                                                                        const slotEntries = entries.filter(
+                                                                            (e) =>
+                                                                                e.meal_type.toLowerCase() ===
+                                                                                mealType.toLowerCase()
+                                                                        );
+                                                                        const hasMissed = slotEntries.some(
+                                                                            (e) => e.status.toLowerCase() === "missed"
+                                                                        );
+                                                                        const allTaken = slotEntries.every(
+                                                                            (e) => e.status.toLowerCase() === "taken"
+                                                                        );
+                                                                        const aggStatus: MedicineStatus = hasMissed
+                                                                            ? "Missed"
+                                                                            : allTaken
+                                                                              ? "Taken"
+                                                                              : "Pending";
+
+                                                                        return (
+                                                                            <div key={mealType} className="w-44 pl-3.5">
+                                                                                <PrescriptionStatus
+                                                                                    status={aggStatus}
+                                                                                />
+                                                                            </div>
+                                                                        );
+                                                                    })}
+                                                                </div>
+                                                            </div>
+                                                        </AccordionTrigger>
+
+                                                        <AccordionContent className="py-2 pr-2">
+                                                            <Table containerClassName="border-0">
+                                                                <TableHeader>
+                                                                    <TableRow>
+                                                                        <TableHead>Medicine</TableHead>
+                                                                        {summarySlots.map(({ key, label }) => (
+                                                                            <TableHead key={key} className="w-44">
+                                                                                {label}
+                                                                            </TableHead>
+                                                                        ))}
+                                                                    </TableRow>
+                                                                </TableHeader>
+                                                                <TableBody>
+                                                                    {medicineNames.map((name) => {
+                                                                        const hasAnySlot = summarySlots.some(
+                                                                            ({ mealType }) =>
+                                                                                entries.some(
+                                                                                    (e) =>
+                                                                                        e.medicine_name === name &&
+                                                                                        e.meal_type.toLowerCase() ===
+                                                                                            mealType.toLowerCase()
+                                                                                )
+                                                                        );
+                                                                        if (!hasAnySlot) return null;
+
+                                                                        return (
+                                                                            <TableRow key={name}>
+                                                                                <TableCell className="font-medium">
+                                                                                    {name}
+                                                                                </TableCell>
+                                                                                {summarySlots.map(
+                                                                                    ({ mealType, key }) => (
+                                                                                        <TableCell
+                                                                                            key={key}
+                                                                                            className="w-44 py-2.5"
+                                                                                        >
+                                                                                            <PrescriptionStatus
+                                                                                                status={getStatusForSlot(
+                                                                                                    entries,
+                                                                                                    name,
+                                                                                                    mealType
+                                                                                                )}
+                                                                                            />
+                                                                                        </TableCell>
+                                                                                    )
+                                                                                )}
+                                                                            </TableRow>
+                                                                        );
+                                                                    })}
+                                                                </TableBody>
+                                                            </Table>
+                                                        </AccordionContent>
+                                                    </AccordionItem>
+                                                );
+                                            })}
+                                        </Accordion>
+                                    </div>
+                                )}
                             </div>
                         </ScrollArea>
                     </div>
