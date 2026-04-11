@@ -15,11 +15,13 @@ export function DatePicker({
     onChange,
     placeholder = "Pick a date",
     className,
+    disablePast = false,
 }: {
     value?: Date;
     onChange?: (value: Date | undefined) => void;
     placeholder?: string;
     className?: string;
+    disablePast?: boolean;
 }) {
     const [date, setDate] = React.useState<Date>();
 
@@ -32,9 +34,13 @@ export function DatePicker({
         if (value) setDate(value);
     }, [value]);
 
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    yesterday.setHours(0, 0, 0, 0);
+
     return (
         <div className={cn("grid gap-2", className)}>
-            <Popover>
+            <Popover modal={true}>
                 <PopoverTrigger asChild>
                     <Button
                         variant={"outline"}
@@ -44,8 +50,14 @@ export function DatePicker({
                         {date ? format(date, "PPP") : <span>{placeholder}</span>}
                     </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0">
-                    <Calendar mode="single" selected={date} onSelect={handleChange} initialFocus />
+                <PopoverContent className="w-auto p-0" onOpenAutoFocus={(e) => e.preventDefault()}>
+                    <Calendar
+                        mode="single"
+                        selected={date}
+                        onSelect={handleChange}
+                        initialFocus
+                        disabled={disablePast ? (d) => d < yesterday : undefined}
+                    />
                 </PopoverContent>
             </Popover>
         </div>
@@ -76,7 +88,7 @@ export function DateRangePicker({
 
     return (
         <div className={cn("grid gap-2", className)}>
-            <Popover>
+            <Popover modal={true}>
                 <PopoverTrigger asChild>
                     <Button
                         id="date"
@@ -97,7 +109,7 @@ export function DateRangePicker({
                         )}
                     </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
+                <PopoverContent className="w-auto p-0" align="start" onOpenAutoFocus={(e) => e.preventDefault()}>
                     <Calendar
                         initialFocus
                         mode="range"

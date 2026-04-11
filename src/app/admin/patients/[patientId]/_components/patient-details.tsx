@@ -17,7 +17,7 @@ export default function PatientDetails({ patientId }: { patientId: number }) {
     const consultationCount = consultations?.length || 0;
 
     return (
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <Card>
                 <CardHeader>
                     <CardTitle>Patient Details</CardTitle>
@@ -37,9 +37,9 @@ export default function PatientDetails({ patientId }: { patientId: number }) {
                                 { label: "Gender", value: patientData?.Gender, icon: User2 },
                             ].map(({ icon: Icon, label, value }, index) => (
                                 <div key={index} className="flex items-center">
-                                    <Icon className="size-4 text-muted-foreground mr-3" />
-                                    <div className="w-28 mr-1">{label}</div>
-                                    <div className="text-muted-foreground"> {value}</div>
+                                    <Icon className="size-4 text-muted-foreground mr-3 shrink-0" />
+                                    <div className="w-28 mr-1 shrink-0">{label}</div>
+                                    <div className="text-muted-foreground truncate"> {value}</div>
                                 </div>
                             ))}
                         </div>
@@ -68,16 +68,16 @@ export default function PatientDetails({ patientId }: { patientId: number }) {
                                 },
                             ].map(({ icon: Icon, label, value }, index) => (
                                 <div key={index} className="flex items-center">
-                                    <Icon className="size-4 text-muted-foreground mr-3" />
-                                    <div className="w-28 mr-1">{label}</div>
-                                    <div className="text-muted-foreground"> {value}</div>
+                                    <Icon className="size-4 text-muted-foreground mr-3 shrink-0" />
+                                    <div className="w-28 mr-1 shrink-0">{label}</div>
+                                    <div className="text-muted-foreground truncate"> {value}</div>
                                 </div>
                             ))}
                         </div>
                     </DataWrapper>
                 </CardContent>
             </Card>
-            <Card>
+            <Card className="sm:col-span-2 lg:col-span-1">
                 <CardHeader>
                     <CardTitle>Health Summary</CardTitle>
                 </CardHeader>
@@ -94,9 +94,6 @@ export default function PatientDetails({ patientId }: { patientId: number }) {
                             <div className="mt-2 text-muted-foreground">
                                 {consultationCount} consultation record{consultationCount !== 1 ? "s" : ""} available
                             </div>
-                            {/* <Button variant="link" size="sm">
-                                View Details <ArrowRight />
-                            </Button> */}
                         </div>
                     </DataWrapper>
                 </CardContent>
