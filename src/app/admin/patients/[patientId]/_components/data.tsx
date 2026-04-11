@@ -43,7 +43,7 @@ export default function Data({ patientId }: { patientId: number }) {
                                 <p className="text-muted-foreground text-sm">Patient ID: {patientId}</p>
                             </div>
                         </div>
-                        <div className="self-start sm:self-auto">
+                        <div className="self-end sm:self-auto">
                             <CreateConsultation patientId={patientId} />
                         </div>
                     </div>

@@ -68,7 +68,6 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
         onClose(false, addedMedicineId);
     };
 
-    // ✅ Fixed: trim() to avoid whitespace mismatch, null guard for unit
     const handleMedicineSelect = (value: string) => {
         setSelectedMedicine(value);
         const selected = medicines?.find((m) => m.medicine_id.toString() === value);
@@ -156,11 +155,11 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                 </DialogHeader>
 
                 <ScrollArea className="flex-1 overflow-hidden">
-                    <div className="p-6 space-y-4">
+                    <div className="p-4 sm:p-6 space-y-4">
                         {/* ── Card 1: Medicine info ── */}
-                        <div className="border border-gray-200 rounded-xl p-5">
-                            <div className="flex items-start gap-6">
-                                <div className="space-y-1.5 w-55 shrink-0">
+                        <div className="border border-gray-200 rounded-xl p-4 sm:p-5">
+                            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
+                                <div className="space-y-1.5 w-full sm:w-55 sm:shrink-0">
                                     <Label>Medicine name</Label>
                                     <Select value={selectedMedicine || ""} onValueChange={handleMedicineSelect}>
                                         <SelectTrigger className="h-10 w-full rounded-lg border-gray-300 bg-white text-sm">
@@ -176,7 +175,7 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                                     </Select>
                                 </div>
 
-                                <div className="space-y-1.5 w-45 shrink-0">
+                                <div className="space-y-1.5 w-full sm:w-45 sm:shrink-0">
                                     <Label>Dosage</Label>
                                     <Select value={dosage} onValueChange={setDosage}>
                                         <SelectTrigger className="h-10 w-full rounded-lg border-gray-300 bg-white text-sm">
@@ -196,7 +195,8 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                                 <div className="space-y-1.5">
                                     <Label>Form/Type</Label>
                                     <div className="flex flex-col gap-2">
-                                        <div className="flex gap-2">
+                                        {/* mobile: wrap, desktop: exactly 3 per row as before */}
+                                        <div className="flex flex-wrap sm:flex-nowrap gap-2">
                                             {(["Tablet", "Capsule", "Syrup"] as FormType[]).map((f) => (
                                                 <button
                                                     key={f}
@@ -206,9 +206,9 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                                                     className={cn(
                                                         "h-9 px-4 rounded-full border transition-colors",
                                                         formType === f
-                                                            ? "bg-purple-600 text-white border-purple-600" // ✅ always full purple when selected
+                                                            ? "bg-purple-600 text-white border-purple-600"
                                                             : selectedMedicine
-                                                              ? "bg-white border-gray-300 text-gray-400 opacity-50" // ✅ faded only when NOT selected
+                                                              ? "bg-white border-gray-300 text-gray-400 opacity-50"
                                                               : "bg-white border-gray-300 hover:border-gray-400"
                                                     )}
                                                 >
@@ -216,7 +216,7 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                                                 </button>
                                             ))}
                                         </div>
-                                        <div className="flex gap-2">
+                                        <div className="flex flex-wrap sm:flex-nowrap gap-2">
                                             {(["Injection", "Drops", "Liquid"] as FormType[]).map((f) => (
                                                 <button
                                                     key={f}
@@ -226,7 +226,7 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                                                     className={cn(
                                                         "h-9 px-4 rounded-full border transition-colors",
                                                         formType === f
-                                                            ? "bg-purple-600 text-white border-purple-600" // ✅ always full purple when selected
+                                                            ? "bg-purple-600 text-white border-purple-600"
                                                             : selectedMedicine
                                                               ? "bg-white border-gray-300 text-gray-400 opacity-50"
                                                               : "bg-white border-gray-300 hover:border-gray-400"
@@ -243,7 +243,7 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                                 <div className="space-y-1.5">
                                     <Label>Unit</Label>
                                     <div className="flex flex-col gap-2">
-                                        <div className="flex gap-2">
+                                        <div className="flex flex-wrap sm:flex-nowrap gap-2">
                                             {(["mg", "ml", "mcg", "g"] as Unit[]).map((u) => (
                                                 <button
                                                     key={u}
@@ -253,7 +253,7 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                                                     className={cn(
                                                         "h-9 px-4 rounded-full border transition-colors",
                                                         unit === u
-                                                            ? "bg-purple-600 text-white border-purple-600" // ✅ always full purple when selected
+                                                            ? "bg-purple-600 text-white border-purple-600"
                                                             : selectedMedicine
                                                               ? "bg-white border-gray-300 text-gray-400 opacity-50"
                                                               : "bg-white border-gray-300 hover:border-gray-400"
@@ -263,7 +263,7 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                                                 </button>
                                             ))}
                                         </div>
-                                        <div className="flex gap-2">
+                                        <div className="flex flex-wrap sm:flex-nowrap gap-2">
                                             <button
                                                 type="button"
                                                 disabled={!!selectedMedicine}
@@ -271,7 +271,7 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                                                 className={cn(
                                                     "h-9 px-4 rounded-full border transition-colors",
                                                     unit === "IU"
-                                                        ? "bg-purple-600 text-white border-purple-600" // ✅ always full purple when selected
+                                                        ? "bg-purple-600 text-white border-purple-600"
                                                         : selectedMedicine
                                                           ? "bg-white border-gray-300 text-gray-400 opacity-50"
                                                           : "bg-white border-gray-300 hover:border-gray-400"
@@ -286,13 +286,13 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                         </div>
 
                         {/* ── Card 2: Dosage schedule ── */}
-                        <div className="border border-gray-200 rounded-xl p-5 space-y-5">
+                        <div className="border border-gray-200 rounded-xl p-4 sm:p-5 space-y-5">
                             <div>
                                 <p className="text-base font-semibold text-gray-900">Dosage Schedule</p>
                                 <p className="text-sm text-gray-500">Add a new medication to the prescription</p>
                             </div>
 
-                            <div className="grid grid-cols-4 gap-6">
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
                                 {[
                                     {
                                         label: "Morning",
@@ -332,8 +332,8 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                                 ))}
                             </div>
 
-                            <div className="flex items-end gap-6">
-                                <div className="space-y-1.5 w-65 shrink-0">
+                            <div className="flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6">
+                                <div className="space-y-1.5 w-full sm:w-65 sm:shrink-0">
                                     <Label>Quantity</Label>
                                     <Select value={quantity} onValueChange={setQuantity}>
                                         <SelectTrigger className="h-10 w-full rounded-lg border-gray-300 bg-white text-sm">
@@ -349,7 +349,7 @@ export default function AddMedicine({ isOpen, onClose, consultationId }: AddMedi
                                     </Select>
                                 </div>
 
-                                <div className="w-65 shrink-0">
+                                <div className="w-full sm:w-65 sm:shrink-0">
                                     <Select value={fraction} onValueChange={setFraction}>
                                         <SelectTrigger className="h-10 w-full rounded-lg border-gray-300 bg-white text-sm">
                                             <SelectValue placeholder="Fraction" />
