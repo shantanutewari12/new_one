@@ -209,8 +209,8 @@ export default function AddPrescription({ isOpen, onClose, consultationId, isLat
         <>
             <Dialog open={isOpen} onOpenChange={handleOpenChange}>
                 <DialogContent className="h-full w-[95%] max-h-[min(90%,1000px)] sm:max-w-5xl flex flex-col p-0">
-                    <DialogHeader className="p-6 pb-0">
-                        <DialogTitle className="flex items-center gap-4">
+                    <DialogHeader className="p-4 sm:p-6 pb-0">
+                        <DialogTitle className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
                             <span>Appointment #{consultationId}</span>
                             {!!data && (
                                 <div className="flex items-center gap-3 font-normal text-sm">
@@ -238,18 +238,19 @@ export default function AddPrescription({ isOpen, onClose, consultationId, isLat
                         </DialogDescription>
                     </DialogHeader>
 
-                    <div className="flex-1 grid grid-rows-[auto_1fr] overflow-auto pl-6 pr-2">
-                        <div className="flex items-center justify-between pb-2 pr-4">
+                    <div className="flex-1 grid grid-rows-[auto_1fr] overflow-auto pl-4 pr-2 sm:pl-6">
+                        <div className="flex items-center justify-between pb-2 pr-2 sm:pr-4">
                             <div className="text-lg font-semibold">Prescriptions</div>
                             {isLatest && (
-                                <Button onClick={() => setIsAddMedicineOpen(true)}>
+                                <Button size="sm" onClick={() => setIsAddMedicineOpen(true)}>
                                     <Plus />
-                                    Add Medicine
+                                    <span className="hidden sm:inline">Add Medicine</span>
+                                    <span className="sm:hidden">Add</span>
                                 </Button>
                             )}
                         </div>
 
-                        <ScrollArea className="overflow-hidden pr-4">
+                        <ScrollArea className="overflow-hidden pr-2 sm:pr-4">
                             <div className="pt-2 pb-10 flex flex-col gap-4">
                                 {groupedPrescriptions.map((details) => {
                                     const firstEntry =
@@ -263,7 +264,10 @@ export default function AddPrescription({ isOpen, onClose, consultationId, isLat
                                     const presentSlots = SLOT_CONFIG.filter(({ key }) => !!details.times[key]);
 
                                     return (
-                                        <div key={details.medicine_id} className="bg-muted/30 border p-4 rounded-lg">
+                                        <div
+                                            key={details.medicine_id}
+                                            className="bg-muted/30 border p-3 sm:p-4 rounded-lg"
+                                        >
                                             <div className="flex items-center justify-between">
                                                 <div className="flex items-center gap-2">
                                                     <span className="font-semibold text-base">{details.name}</span>
@@ -282,7 +286,7 @@ export default function AddPrescription({ isOpen, onClose, consultationId, isLat
                                             </div>
 
                                             <div
-                                                className="mt-3 grid gap-x-4"
+                                                className="mt-3 grid gap-x-2 sm:gap-x-4"
                                                 style={{
                                                     gridTemplateColumns: `repeat(${presentSlots.length}, minmax(0, 1fr))`,
                                                 }}
@@ -299,9 +303,9 @@ export default function AddPrescription({ isOpen, onClose, consultationId, isLat
                                                     return (
                                                         <div
                                                             key={key}
-                                                            className="border p-4 rounded-lg bg-background flex flex-col gap-1.5"
+                                                            className="border p-2 sm:p-4 rounded-lg bg-background flex flex-col gap-1.5"
                                                         >
-                                                            <div className="text-sm font-medium bg-secondary p-2 rounded-lg text-center">
+                                                            <div className="text-xs sm:text-sm font-medium bg-secondary p-1.5 sm:p-2 rounded-lg text-center">
                                                                 {label}
                                                             </div>
                                                             <Badge variant="outline" className="justify-center text-xs">
@@ -360,11 +364,11 @@ export default function AddPrescription({ isOpen, onClose, consultationId, isLat
                                                     <AccordionItem
                                                         key={date}
                                                         value={date}
-                                                        className="rounded-lg border bg-background px-4 py-1"
+                                                        className="rounded-lg border bg-background px-3 sm:px-4 py-1"
                                                     >
                                                         <AccordionTrigger className="py-2 leading-6 hover:no-underline group">
-                                                            <div className="flex-1 flex items-center justify-between gap-6 h-9">
-                                                                <div className="flex items-center gap-2 text-sm">
+                                                            <div className="flex-1 flex items-center justify-between gap-2 sm:gap-6 h-9">
+                                                                <div className="flex items-center gap-2 text-sm shrink-0">
                                                                     <Calendar className="size-4 text-muted-foreground/75" />
                                                                     {new Date(date).toLocaleDateString("en-IN", {
                                                                         day: "2-digit",
@@ -373,8 +377,7 @@ export default function AddPrescription({ isOpen, onClose, consultationId, isLat
                                                                     })}
                                                                 </div>
 
-                                                                {/* Collapsed summary — w-44 fixed width to align with table columns */}
-                                                                <div className="flex-1 flex items-center justify-end transition-all ease-in-out duration-200 group-data-[state=open]:opacity-0 group-data-[state=open]:pointer-events-none group-data-[state=open]:translate-y-6">
+                                                                <div className="flex-1 flex items-center justify-end transition-all ease-in-out duration-200 group-data-[state=open]:opacity-0 group-data-[state=open]:pointer-events-none group-data-[state=open]:translate-y-6 overflow-x-auto">
                                                                     {summarySlots.map(({ mealType }) => {
                                                                         const slotEntries = entries.filter(
                                                                             (e) =>
@@ -394,7 +397,10 @@ export default function AddPrescription({ isOpen, onClose, consultationId, isLat
                                                                               : "Pending";
 
                                                                         return (
-                                                                            <div key={mealType} className="w-44 pl-3.5">
+                                                                            <div
+                                                                                key={mealType}
+                                                                                className="w-24 sm:w-44 pl-2 sm:pl-3.5 shrink-0"
+                                                                            >
                                                                                 <PrescriptionStatus
                                                                                     status={aggStatus}
                                                                                 />
@@ -406,56 +412,61 @@ export default function AddPrescription({ isOpen, onClose, consultationId, isLat
                                                         </AccordionTrigger>
 
                                                         <AccordionContent className="py-2 pr-2">
-                                                            <Table containerClassName="border-0">
-                                                                <TableHeader>
-                                                                    <TableRow>
-                                                                        <TableHead>Medicine</TableHead>
-                                                                        {summarySlots.map(({ key, label }) => (
-                                                                            <TableHead key={key} className="w-44">
-                                                                                {label}
-                                                                            </TableHead>
-                                                                        ))}
-                                                                    </TableRow>
-                                                                </TableHeader>
-                                                                <TableBody>
-                                                                    {medicineNames.map((name) => {
-                                                                        const hasAnySlot = summarySlots.some(
-                                                                            ({ mealType }) =>
-                                                                                entries.some(
-                                                                                    (e) =>
-                                                                                        e.medicine_name === name &&
-                                                                                        e.meal_type.toLowerCase() ===
-                                                                                            mealType.toLowerCase()
-                                                                                )
-                                                                        );
-                                                                        if (!hasAnySlot) return null;
-
-                                                                        return (
-                                                                            <TableRow key={name}>
-                                                                                <TableCell className="font-medium">
-                                                                                    {name}
-                                                                                </TableCell>
-                                                                                {summarySlots.map(
-                                                                                    ({ mealType, key }) => (
-                                                                                        <TableCell
-                                                                                            key={key}
-                                                                                            className="w-44 py-2.5"
-                                                                                        >
-                                                                                            <PrescriptionStatus
-                                                                                                status={getStatusForSlot(
-                                                                                                    entries,
-                                                                                                    name,
-                                                                                                    mealType
-                                                                                                )}
-                                                                                            />
-                                                                                        </TableCell>
+                                                            <div className="overflow-x-auto">
+                                                                <Table containerClassName="border-0">
+                                                                    <TableHeader>
+                                                                        <TableRow>
+                                                                            <TableHead>Medicine</TableHead>
+                                                                            {summarySlots.map(({ key, label }) => (
+                                                                                <TableHead
+                                                                                    key={key}
+                                                                                    className="w-24 sm:w-44"
+                                                                                >
+                                                                                    {label}
+                                                                                </TableHead>
+                                                                            ))}
+                                                                        </TableRow>
+                                                                    </TableHeader>
+                                                                    <TableBody>
+                                                                        {medicineNames.map((name) => {
+                                                                            const hasAnySlot = summarySlots.some(
+                                                                                ({ mealType }) =>
+                                                                                    entries.some(
+                                                                                        (e) =>
+                                                                                            e.medicine_name === name &&
+                                                                                            e.meal_type.toLowerCase() ===
+                                                                                                mealType.toLowerCase()
                                                                                     )
-                                                                                )}
-                                                                            </TableRow>
-                                                                        );
-                                                                    })}
-                                                                </TableBody>
-                                                            </Table>
+                                                                            );
+                                                                            if (!hasAnySlot) return null;
+
+                                                                            return (
+                                                                                <TableRow key={name}>
+                                                                                    <TableCell className="font-medium">
+                                                                                        {name}
+                                                                                    </TableCell>
+                                                                                    {summarySlots.map(
+                                                                                        ({ mealType, key }) => (
+                                                                                            <TableCell
+                                                                                                key={key}
+                                                                                                className="w-24 sm:w-44 py-2.5"
+                                                                                            >
+                                                                                                <PrescriptionStatus
+                                                                                                    status={getStatusForSlot(
+                                                                                                        entries,
+                                                                                                        name,
+                                                                                                        mealType
+                                                                                                    )}
+                                                                                                />
+                                                                                            </TableCell>
+                                                                                        )
+                                                                                    )}
+                                                                                </TableRow>
+                                                                            );
+                                                                        })}
+                                                                    </TableBody>
+                                                                </Table>
+                                                            </div>
                                                         </AccordionContent>
                                                     </AccordionItem>
                                                 );
