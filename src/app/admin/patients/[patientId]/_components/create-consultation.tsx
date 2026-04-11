@@ -137,7 +137,7 @@ export default function CreateConsulation({ patientId }: { patientId: number }) 
                                         Date <span className="text-red-500">*</span>
                                     </FormLabel>
                                     <FormControl>
-                                        <DatePicker value={field.value} onChange={field.onChange} />
+                                        <DatePicker value={field.value} onChange={field.onChange} disablePast />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>

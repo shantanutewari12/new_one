@@ -30,20 +30,20 @@ export default function Data({ patientId }: { patientId: number }) {
                 </Link>
             </div>
             <DataWrapper data={data} isLoading={isLoading} isError={isError}>
-                <div className="flex-1 p-6 px-4 flex flex-col gap-6">
-                    <div className="flex items-center justify-between">
+                <div className="flex-1 p-4 sm:p-6 sm:px-4 flex flex-col gap-6">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-3">
-                            <div className="size-16 bg-muted text-muted-foreground/80 dark:text-muted-foreground rounded-full flex items-center justify-center">
-                                <User2 className="size-8" />
+                            <div className="size-14 sm:size-16 bg-muted text-muted-foreground/80 dark:text-muted-foreground rounded-full flex items-center justify-center shrink-0">
+                                <User2 className="size-7 sm:size-8" />
                             </div>
                             <div>
                                 <div className="flex items-center gap-3">
-                                    <p className="text-lg font-semibold">{data?.FullName}</p>
+                                    <p className="text-base sm:text-lg font-semibold">{data?.FullName}</p>
                                 </div>
-                                <p className="text-muted-foreground">Patient ID: {patientId}</p>
+                                <p className="text-muted-foreground text-sm">Patient ID: {patientId}</p>
                             </div>
                         </div>
-                        <div>
+                        <div className="self-start sm:self-auto">
                             <CreateConsultation patientId={patientId} />
                         </div>
                     </div>
