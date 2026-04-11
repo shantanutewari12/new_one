@@ -39,6 +39,9 @@ export default function Data({ consultationId }: { consultationId: number }) {
             queryClient.invalidateQueries({
                 queryKey: queryKeys.events.byPatientId(data?.patient_id),
             }),
+            queryClient.invalidateQueries({
+                queryKey: queryKeys.medicationTracking.byPatientId(data?.patient_id),
+            }),
         ]);
         setIsRefreshing(false);
     };
