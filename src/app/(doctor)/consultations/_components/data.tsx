@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import DataWrapper from "@/components/data-wrapper";
 import SearchFilter from "@/components/search-filter";
 import { Button } from "@/components/ui/button";
@@ -11,17 +11,49 @@ import { RefreshCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { formatDate, formatTime } from "@/lib/date-utils";
 
+const PAGE_SIZE = 20;
+
 export default function Data({ doctorId }: { doctorId: number }) {
     const router = useRouter();
     const { data: consultations, isLoading, isError, refetch, isRefetching } = useGetConsultationsByDoctorId(doctorId);
     const [searchValue, setSearchValue] = useState("");
+    const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+    const loaderRef = useRef<HTMLDivElement>(null);
 
-    const filteredConsultations =
-        consultations?.filter(
+    const filteredConsultations = [...(consultations || [])]
+        .reverse()
+        .filter(
             (consultation) =>
                 consultation.full_name.toLowerCase().includes(searchValue.toLowerCase()) ||
                 consultation.patient_id.toString().includes(searchValue)
-        ) || [];
+        );
+
+    const visibleConsultations = filteredConsultations.slice(0, visibleCount);
+    const hasMore = visibleCount < filteredConsultations.length;
+
+    useEffect(() => {
+        setVisibleCount(PAGE_SIZE);
+    }, [searchValue]);
+
+    const handleObserver = useCallback(
+        (entries: IntersectionObserverEntry[]) => {
+            const target = entries[0];
+            if (target.isIntersecting && hasMore) {
+                setVisibleCount((prev) => prev + PAGE_SIZE);
+            }
+        },
+        [hasMore]
+    );
+
+    useEffect(() => {
+        const observer = new IntersectionObserver(handleObserver, {
+            root: null,
+            rootMargin: "200px",
+            threshold: 0,
+        });
+        if (loaderRef.current) observer.observe(loaderRef.current);
+        return () => observer.disconnect();
+    }, [handleObserver]);
 
     return (
         <>
@@ -54,7 +86,7 @@ export default function Data({ doctorId }: { doctorId: number }) {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {filteredConsultations.map((details) => (
+                            {visibleConsultations.map((details) => (
                                 <TableRow
                                     key={details.id}
                                     onClick={() => router.push(`/consultations/${details.id}`)}
@@ -73,6 +105,14 @@ export default function Data({ doctorId }: { doctorId: number }) {
                             ))}
                         </TableBody>
                     </Table>
+
+                    <div ref={loaderRef} className="py-2 text-center text-sm text-muted-foreground">
+                        {hasMore ? (
+                            <span>Loading more consultations...</span>
+                        ) : filteredConsultations.length > 0 ? (
+                            <span className="opacity-50">All {filteredConsultations.length} consultations loaded</span>
+                        ) : null}
+                    </div>
                 </DataWrapper>
             </div>
         </>

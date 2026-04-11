@@ -5,20 +5,52 @@ import { Button } from "@/components/ui/button";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
 import { RefreshCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import RegisterPatient from "./register-patient";
 import PasswordPreview from "@/components/password-preview";
 import { useGetPatients } from "@/hooks/api";
 import { cn } from "@/lib/utils";
 import DataWrapper from "@/components/data-wrapper";
 
+const PAGE_SIZE = 20;
+
 export default function Data() {
     const router = useRouter();
-    const { data, isLoading, isError, refetch, isRefetching } = useGetPatients({ page: 1, limit: 200 });
+    const { data, isLoading, isError, refetch, isRefetching } = useGetPatients({ page: 1, limit: 500 });
     const [searchValue, setSearchValue] = useState("");
+    const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+    const loaderRef = useRef<HTMLDivElement>(null);
 
-    const filteredPatients =
-        data?.Patients?.filter((patient) => patient.FullName.toLowerCase().includes(searchValue.toLowerCase())) || [];
+    const filteredPatients = [...(data?.Patients || [])]
+        .reverse()
+        .filter((patient) => patient.FullName.toLowerCase().includes(searchValue.toLowerCase()));
+
+    const visiblePatients = filteredPatients.slice(0, visibleCount);
+    const hasMore = visibleCount < filteredPatients.length;
+
+    useEffect(() => {
+        setVisibleCount(PAGE_SIZE);
+    }, [searchValue]);
+
+    const handleObserver = useCallback(
+        (entries: IntersectionObserverEntry[]) => {
+            const target = entries[0];
+            if (target.isIntersecting && hasMore) {
+                setVisibleCount((prev) => prev + PAGE_SIZE);
+            }
+        },
+        [hasMore]
+    );
+
+    useEffect(() => {
+        const observer = new IntersectionObserver(handleObserver, {
+            root: null,
+            rootMargin: "200px",
+            threshold: 0,
+        });
+        if (loaderRef.current) observer.observe(loaderRef.current);
+        return () => observer.disconnect();
+    }, [handleObserver]);
 
     return (
         <>
@@ -50,7 +82,7 @@ export default function Data() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {filteredPatients.map((details) => (
+                            {visiblePatients.map((details) => (
                                 <TableRow
                                     key={details.PersonID}
                                     onClick={() => router.push(`/admin/patients/${details.patient_id}`)}
@@ -73,6 +105,14 @@ export default function Data() {
                             ))}
                         </TableBody>
                     </Table>
+
+                    <div ref={loaderRef} className="py-2 text-center text-sm text-muted-foreground">
+                        {hasMore ? (
+                            <span>Loading more patients...</span>
+                        ) : filteredPatients.length > 0 ? (
+                            <span className="opacity-50">All {filteredPatients.length} patients loaded</span>
+                        ) : null}
+                    </div>
                 </DataWrapper>
             </div>
         </>

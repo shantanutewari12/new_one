@@ -4,7 +4,7 @@ import SearchFilter from "@/components/search-filter";
 import { Button } from "@/components/ui/button";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { RefreshCcw, Package, Building2, IndianRupee, Hash, Calendar, Clock } from "lucide-react";
+import { RefreshCcw, Package, Hash, Calendar, Clock } from "lucide-react";
 import { useState } from "react";
 import CreateMedicine from "./create-medicine";
 import { cn } from "@/lib/utils";
@@ -44,9 +44,9 @@ export default function Data() {
 
     const medicines = data ?? [];
 
-    const filteredMedicines = medicines.filter((medicine) =>
-        medicine.name.toLowerCase().includes(searchValue.toLowerCase())
-    );
+    const filteredMedicines = [...medicines]
+        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+        .filter((medicine) => medicine.name.toLowerCase().includes(searchValue.toLowerCase()));
 
     const handleRefresh = async () => {
         await queryClient.invalidateQueries({ queryKey: queryKeys.medicines.all });
@@ -69,16 +69,19 @@ export default function Data() {
 
             <div className="mt-6">
                 <DataWrapper isError={isError} data={filteredMedicines} isLoading={isLoading}>
-                    <Table>
+                    <Table className="table-fixed w-full">
+                        <colgroup>
+                            <col className="w-[35%]" />
+                            <col className="w-[25%]" />
+                            <col className="w-[20%]" />
+                            <col className="w-[20%]" />
+                        </colgroup>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Medicine Name</TableHead>
-                                <TableHead>Type</TableHead>
-                                <TableHead>Unit</TableHead>
-                                <TableHead>Manufacturer</TableHead>
-                                <TableHead>Price</TableHead>
-                                <TableHead>Available Qty</TableHead>
-                                <TableHead>Image</TableHead>
+                                <TableHead className="truncate">Medicine Name</TableHead>
+                                <TableHead className="truncate">Type</TableHead>
+                                <TableHead className="truncate">Unit</TableHead>
+                                <TableHead className="truncate">Image</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -88,14 +91,13 @@ export default function Data() {
                                     className="cursor-pointer hover:bg-muted/50"
                                     onClick={() => setSelectedMedicine(medicine)}
                                 >
-                                    <TableCell>
-                                        <span className="font-semibold text-primary">{medicine.name}</span>
+                                    <TableCell className="truncate max-w-0">
+                                        <span className="font-semibold text-primary truncate block">
+                                            {medicine.name}
+                                        </span>
                                     </TableCell>
-                                    <TableCell className="capitalize">{medicine.type}</TableCell>
-                                    <TableCell className="uppercase">{medicine.unit ?? "—"}</TableCell>
-                                    <TableCell>{medicine.manufacturer ?? "—"}</TableCell>
-                                    <TableCell>{medicine.price != null ? `₹${medicine.price}` : "—"}</TableCell>
-                                    <TableCell>{medicine.available_quantity ?? "—"}</TableCell>
+                                    <TableCell className="capitalize truncate max-w-0">{medicine.type}</TableCell>
+                                    <TableCell className="uppercase truncate max-w-0">{medicine.unit ?? "—"}</TableCell>
                                     <TableCell>
                                         {medicine.Image ? (
                                             // eslint-disable-next-line @next/next/no-img-element
@@ -123,16 +125,13 @@ export default function Data() {
                 }}
             >
                 <DialogContent className="max-w-lg p-0 overflow-hidden gap-0 rounded-2xl">
-                    {/* Accessibility Fixes */}
                     <DialogTitle className="sr-only">{selectedMedicine?.name} - Medicine Details</DialogTitle>
                     <DialogDescription className="sr-only">
-                        Detailed information about {selectedMedicine?.name} including price, manufacturer, quantity, and
-                        description.
+                        Detailed information about {selectedMedicine?.name}.
                     </DialogDescription>
 
                     {selectedMedicine && (
                         <>
-                            {/* Hero Image Section */}
                             <div className="relative h-56 w-full bg-muted">
                                 {selectedMedicine.Image ? (
                                     // eslint-disable-next-line @next/next/no-img-element
@@ -148,33 +147,20 @@ export default function Data() {
                                     </div>
                                 )}
 
-                                {/* Gradient overlay - Fixed for Tailwind v4 */}
                                 <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/10 to-transparent" />
 
-                                {/* Medicine name on image */}
                                 <div className="absolute bottom-0 left-0 right-0 p-4">
-                                    <div className="flex items-end justify-between">
-                                        <div>
-                                            <span className="inline-block px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-white text-xs font-medium mb-1.5 capitalize">
-                                                {selectedMedicine.type}
-                                            </span>
-                                            <h2 className="text-xl font-bold text-white leading-tight">
-                                                {selectedMedicine.name}
-                                            </h2>
-                                        </div>
-                                        <div className="text-right">
-                                            <p className="text-white/70 text-xs mb-0.5">Price</p>
-                                            <p className="text-white font-bold text-lg">
-                                                {selectedMedicine.price ? `₹${selectedMedicine.price}` : "—"}
-                                            </p>
-                                        </div>
-                                    </div>
+                                    <span className="inline-block px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-white text-xs font-medium mb-1.5 capitalize">
+                                        {selectedMedicine.type}
+                                    </span>
+                                    <h2 className="text-xl font-bold text-white leading-tight">
+                                        {selectedMedicine.name}
+                                    </h2>
                                 </div>
                             </div>
 
                             {/* Details Section */}
                             <div className="p-5 flex flex-col gap-4">
-                                {/* Description */}
                                 {selectedMedicine.description && (
                                     <div className="p-3 rounded-xl bg-primary/5 border border-primary/10">
                                         <p className="text-[11px] font-medium text-primary uppercase tracking-wider mb-1">
@@ -186,19 +172,8 @@ export default function Data() {
                                     </div>
                                 )}
 
-                                {/* Details Grid */}
                                 <div className="grid grid-cols-2 gap-2.5">
-                                    <DetailItem
-                                        icon={Building2}
-                                        label="Manufacturer"
-                                        value={selectedMedicine.manufacturer}
-                                    />
                                     <DetailItem icon={Hash} label="Unit" value={selectedMedicine.unit} />
-                                    <DetailItem
-                                        icon={IndianRupee}
-                                        label="Available Qty"
-                                        value={selectedMedicine.available_quantity}
-                                    />
                                     <DetailItem
                                         icon={Package}
                                         label="Medicine ID"

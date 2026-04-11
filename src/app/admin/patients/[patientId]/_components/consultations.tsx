@@ -4,8 +4,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useGetConsultationsByPatientId } from "@/hooks/api";
 import { formatDate, formatTime } from "@/lib/date-utils";
-import { Badge } from "@/components/ui/badge";
-import Prescriptions from "@/app/(doctor)/consultations/[consultationId]/_components/consultations/prescriptions";
 import { Button } from "@/components/ui/button";
 import { RefreshCw } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -13,15 +11,8 @@ import { queryKeys } from "@/lib/react-query/query-keys";
 
 export default function Consultations({ patientId }: { patientId: number }) {
     const { data, isLoading, isError } = useGetConsultationsByPatientId(patientId);
-    const [selectedConsultationId, setSelectedConsultationId] = useState<number | null>(null);
-    const [isPrescriptionOpen, setIsPrescriptionOpen] = useState(false);
     const [isRefreshing, setIsRefreshing] = useState(false);
     const queryClient = useQueryClient();
-
-    const handleViewPrescription = (consultationId: number) => {
-        setSelectedConsultationId(consultationId);
-        setIsPrescriptionOpen(true);
-    };
 
     const handleRefresh = async () => {
         setIsRefreshing(true);
@@ -61,7 +52,6 @@ export default function Consultations({ patientId }: { patientId: number }) {
                                         <TableHead>Diagnosis</TableHead>
                                         <TableHead>Last Seizure</TableHead>
                                         <TableHead>Remarks</TableHead>
-                                        <TableHead>Prescription</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -90,15 +80,6 @@ export default function Consultations({ patientId }: { patientId: number }) {
                                             <TableCell className="whitespace-normal wrap-break-word max-w-50">
                                                 {details.remarks}
                                             </TableCell>
-                                            <TableCell>
-                                                <Badge
-                                                    variant="outline"
-                                                    className="cursor-pointer hover:bg-accent transition-colors text-sm font-normal px-3 py-1.5"
-                                                    onClick={() => handleViewPrescription(details.id)}
-                                                >
-                                                    View Prescription
-                                                </Badge>
-                                            </TableCell>
                                         </TableRow>
                                     ))}
                                 </TableBody>
@@ -107,13 +88,6 @@ export default function Consultations({ patientId }: { patientId: number }) {
                     </div>
                 </CardContent>
             </Card>
-
-            <Prescriptions
-                isOpen={isPrescriptionOpen}
-                onClose={setIsPrescriptionOpen}
-                consultationId={selectedConsultationId}
-                isLatest={selectedConsultationId === sortedData[0]?.id}
-            />
         </>
     );
 }

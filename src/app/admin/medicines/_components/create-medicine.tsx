@@ -29,8 +29,6 @@ const unitOptions = [
     { label: "IU", value: "IU" },
 ];
 
-const quantityOptions = Array.from({ length: 9 }, (_, i) => (i + 1) * 100);
-
 export default function CreateMedicine() {
     const [isOpen, setIsOpen] = useState(false);
     const imageRef = useRef<HTMLInputElement>(null);
@@ -43,9 +41,6 @@ export default function CreateMedicine() {
             name: "",
             type: "",
             unit: "",
-            manufacturer: "",
-            price: undefined,
-            available_quantity: undefined,
         },
     });
 
@@ -61,10 +56,6 @@ export default function CreateMedicine() {
         formData.append("name", values.name);
         formData.append("type", values.type);
         formData.append("unit", values.unit);
-        if (values.manufacturer) formData.append("manufacturer", values.manufacturer);
-        if (values.price !== undefined) formData.append("price", String(values.price));
-        if (values.available_quantity !== undefined)
-            formData.append("available_quantity", String(values.available_quantity));
         if (values.image && values.image.length > 0) formData.append("image", values.image[0]);
 
         await createMedicine(formData, {
@@ -123,11 +114,7 @@ export default function CreateMedicine() {
                                     <FormLabel>
                                         Type <span className="text-red-500">*</span>
                                     </FormLabel>
-                                    <Select
-                                        disabled={isPending}
-                                        onValueChange={field.onChange}
-                                        value={field.value} // ✅ fixed
-                                    >
+                                    <Select disabled={isPending} onValueChange={field.onChange} value={field.value}>
                                         <FormControl>
                                             <SelectTrigger className="w-full">
                                                 <SelectValue placeholder="Choose..." />
@@ -154,11 +141,7 @@ export default function CreateMedicine() {
                                     <FormLabel>
                                         Unit <span className="text-red-500">*</span>
                                     </FormLabel>
-                                    <Select
-                                        disabled={isPending}
-                                        onValueChange={field.onChange}
-                                        value={field.value} // ✅ fixed
-                                    >
+                                    <Select disabled={isPending} onValueChange={field.onChange} value={field.value}>
                                         <FormControl>
                                             <SelectTrigger className="w-full">
                                                 <SelectValue placeholder="Choose..." />
@@ -168,70 +151,6 @@ export default function CreateMedicine() {
                                             {unitOptions.map((option) => (
                                                 <SelectItem key={option.value} value={option.value}>
                                                     {option.label}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-
-                        <FormField
-                            control={form.control}
-                            name="manufacturer"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Manufacturer</FormLabel>
-                                    <FormControl>
-                                        <Input disabled={isPending} placeholder="e.g. Pharma Inc" {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-
-                        <FormField
-                            control={form.control}
-                            name="price"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Price</FormLabel>
-                                    <FormControl>
-                                        <Input
-                                            type="number"
-                                            step="0.01"
-                                            disabled={isPending}
-                                            placeholder="e.g. 250 ₹"
-                                            {...field}
-                                            value={field.value ?? ""}
-                                        />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-
-                        <FormField
-                            control={form.control}
-                            name="available_quantity"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Available Quantity</FormLabel>
-                                    <Select
-                                        disabled={isPending}
-                                        onValueChange={(val) => field.onChange(Number(val))}
-                                        value={field.value !== undefined ? String(field.value) : ""}
-                                    >
-                                        <FormControl>
-                                            <SelectTrigger className="w-full">
-                                                <SelectValue placeholder="Choose..." />
-                                            </SelectTrigger>
-                                        </FormControl>
-                                        <SelectContent>
-                                            {quantityOptions.map((qty) => (
-                                                <SelectItem key={qty} value={String(qty)}>
-                                                    {qty}
                                                 </SelectItem>
                                             ))}
                                         </SelectContent>
