@@ -4,39 +4,39 @@ const endpoint = env.API_ENDPOINT;
 
 export const apiEndpoints = {
     auth: {
-        login: `${endpoint}/testing/login`,
+        login: `${endpoint}/login`,
     },
     patients: {
-        paginated: `${endpoint}/testing/getPatients`,
-        createPatient: `${endpoint}/testing/register`,
-        getPatient: (id: number) => `${endpoint}/testing/getPatients/${id}`,
+        paginated: `${endpoint}/getPatients`,
+        createPatient: `${endpoint}/register`,
+        getPatient: (id: number) => `${endpoint}/getPatients/${id}`,
     },
     consultations: {
-        byPatientId: (id: number) => `${endpoint}/testing/consultationPatient/${id}`,
-        createConsultation: `${endpoint}/testing/createConsultation`,
-        getAll: `${endpoint}/testing/getAllConsultation`,
-        updateConsultation: (id: number) => `${endpoint}/testing/consultation/${id}`,
-        getByDoctorId: (id: number) => `${endpoint}/testing/getConsultationBydrId/${id}`,
-        getById: (id: number) => `${endpoint}/testing/consultation/${id}`,
+        byPatientId: (id: number) => `${endpoint}/consultationPatient/${id}`,
+        createConsultation: `${endpoint}/createConsultation`,
+        getAll: `${endpoint}/getAllConsultation`,
+        updateConsultation: (id: number) => `${endpoint}/consultation/${id}`,
+        getByDoctorId: (id: number) => `${endpoint}/getConsultationBydrId/${id}`,
+        getById: (id: number) => `${endpoint}/consultation/${id}`,
     },
     doctors: {
-        getDoctors: `${endpoint}/testing/getAllDoctor`,
+        getDoctors: `${endpoint}/getAllDoctor`,
     },
     events: {
-        byPatientId: (id: number) => `${endpoint}/testing/event/patient/${id}`,
+        byPatientId: (id: number) => `${endpoint}/event/patient/${id}`,
     },
     prescriptions: {
-        byPatientId: (id: number) => `${endpoint}/testing/getPrescriptionPatientId/${id}`,
-        byDoctorId: (id: number) => `${endpoint}/testing/getPrescriptionsByDoctor/${id}`,
-        byConsultationId: (id: number) => `${endpoint}/testing/getConsultPrescription/${id}`,
-        createPrescription: `${endpoint}/testing/prescription`,
-        updatePrescription: (id: number) => `${endpoint}/testing/prescription/${id}`,
+        byPatientId: (id: number) => `${endpoint}/getPrescriptionPatientId/${id}`,
+        byDoctorId: (id: number) => `${endpoint}/getPrescriptionsByDoctor/${id}`,
+        byConsultationId: (id: number) => `${endpoint}/getConsultPrescription/${id}`,
+        createPrescription: `${endpoint}/prescription`,
+        updatePrescription: (id: number) => `${endpoint}/prescription/${id}`,
     },
     medicines: {
-        getAll: `${endpoint}/testing/getAllMedicines`,
-        createMedicine: `${endpoint}/testing/createMedicine`,
+        getAll: `${endpoint}/getAllMedicines`,
+        createMedicine: `${endpoint}/createMedicine`,
     },
     medicationTracking: {
-        byPatientId: (id: number) => `${endpoint}/testing/getmedicationTrackingByPatient/${id}`,
+        byPatientId: (id: number) => `${endpoint}/getmedicationTrackingByPatient/${id}`,
     },
 } as const;
