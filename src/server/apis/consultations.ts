@@ -2,7 +2,6 @@
 import { getApi, postApi, putApi } from "@/lib/api-utils";
 import { apiEndpoints } from "../config";
 import type { ApiResponse } from "../types";
-import { parse } from "date-fns";
 
 export const getConsultationsByPatientId = async (patientId: number) => {
     return await getApi<ApiResponse["consultations"]["byPatientId"]>(apiEndpoints.consultations.byPatientId(patientId));
