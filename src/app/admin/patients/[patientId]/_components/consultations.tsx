@@ -40,7 +40,13 @@ export default function Consultations({ patientId }: { patientId: number }) {
                 </CardHeader>
                 <CardContent>
                     <div>
-                        <DataWrapper data={data} isLoading={isLoading} isError={isError}>
+                        <DataWrapper
+                            data={data}
+                            isLoading={isLoading}
+                            isError={isError}
+                            noDataText="Consultation is not created yet"
+                            errorText="Consultation is not created yet"
+                        >
                             <Table>
                                 <TableHeader>
                                     <TableRow>
