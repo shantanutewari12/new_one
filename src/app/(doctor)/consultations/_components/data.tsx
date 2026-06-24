@@ -9,12 +9,16 @@ import { useGetConsultationsByDoctorId } from "@/hooks/api";
 import { cn } from "@/lib/utils";
 import { RefreshCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/react-query/query-keys";
+import { api } from "@/server";
 import { formatDate, formatTime } from "@/lib/date-utils";
 
 const PAGE_SIZE = 20;
 
 export default function Data({ doctorId }: { doctorId: number }) {
     const router = useRouter();
+    const queryClient = useQueryClient();
     const { data: consultations, isLoading, isError, refetch, isRefetching } = useGetConsultationsByDoctorId(doctorId);
     const [searchValue, setSearchValue] = useState("");
     const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -74,7 +78,13 @@ export default function Data({ doctorId }: { doctorId: number }) {
             </div>
 
             <div className="mt-6">
-                <DataWrapper isError={isError} data={consultations} isLoading={isLoading}>
+                <DataWrapper
+                    isError={isError}
+                    data={consultations}
+                    isLoading={isLoading}
+                    noDataText="Consultation is not created yet"
+                    errorText="Consultation is not created yet"
+                >
                     <Table>
                         <TableHeader>
                             <TableRow>
@@ -89,6 +99,21 @@ export default function Data({ doctorId }: { doctorId: number }) {
                             {visibleConsultations.map((details) => (
                                 <TableRow
                                     key={details.id}
+                                    onMouseEnter={() => {
+                                        queryClient.prefetchQuery({
+                                            queryKey: queryKeys.consultations.byId(details.id),
+                                            queryFn: () => api.consultations.getConsultationById(details.id),
+                                        });
+                                        queryClient.prefetchQuery({
+                                            queryKey: queryKeys.events.byPatientId(details.patient_id),
+                                            queryFn: () => api.events.getEventsByPatientId(details.patient_id),
+                                        });
+                                        queryClient.prefetchQuery({
+                                            queryKey: queryKeys.consultations.byPatientId(details.patient_id),
+                                            queryFn: () =>
+                                                api.consultations.getConsultationsByPatientId(details.patient_id),
+                                        });
+                                    }}
                                     onClick={() => router.push(`/consultations/${details.id}`)}
                                     className="cursor-pointer group"
                                 >

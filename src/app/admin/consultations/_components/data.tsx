@@ -39,7 +39,13 @@ export default function Data() {
             </div>
 
             <div className="mt-6">
-                <DataWrapper isError={isError} data={data} isLoading={isLoading}>
+                <DataWrapper
+                    isError={isError}
+                    data={data}
+                    isLoading={isLoading}
+                    noDataText="Consultation is not created yet"
+                    errorText="Consultation is not created yet"
+                >
                     <Table>
                         <TableHeader>
                             <TableRow>

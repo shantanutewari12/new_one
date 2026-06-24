@@ -32,7 +32,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                         {/* Dark mode disabled - wrap children with ThemeProvider to re-enable */}
                         {/* <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange> */}
                         {children}
-                        <Toaster richColors />
+                        <Toaster />
                         {/* </ThemeProvider> */}
                     </NextAuthSessionProvider>
                 </ReactQueryProvider>

@@ -2,7 +2,6 @@
 import { getApi, postApi, putApi } from "@/lib/api-utils";
 import { apiEndpoints } from "../config";
 import type { ApiResponse } from "../types";
-import { parse } from "date-fns";
 
 export const getConsultationsByPatientId = async (patientId: number) => {
     return await getApi<ApiResponse["consultations"]["byPatientId"]>(apiEndpoints.consultations.byPatientId(patientId));
@@ -17,7 +16,7 @@ export const createConsultation = async (data: {
     doctorName: string;
     fullName: string;
 }) => {
-    const dateTime = parse(`${data.date} ${data.time}`, "yyyy-MM-dd HH:mm", new Date()).toISOString();
+    const dateTime = `${data.date}T${data.time}:00`;
 
     const payload = {
         doctor_name: data.doctorName,
@@ -53,7 +52,7 @@ export const updateConsultation = async (data: {
     description: string;
     fullName: string;
 }) => {
-    const dateTime = parse(`${data.date} ${data.time}`, "yyyy-MM-dd HH:mm", new Date()).toISOString();
+    const dateTime = `${data.date}T${data.time}:00`;
 
     const payload = {
         doctor_name: data.doctorName,
