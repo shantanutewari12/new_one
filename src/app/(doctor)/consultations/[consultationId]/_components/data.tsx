@@ -65,7 +65,7 @@ export default function Data({ consultationId }: { consultationId: number }) {
                 </Link>
             </div>
 
-            <div className="flex-1 p-4 sm:p-6 sm:px-4 flex flex-col gap-6">
+            <div className="flex-1 p-4 sm:p-6 sm:px-4 flex flex-col gap-6 animate-fade-in-up">
                 <DataWrapper isError={isError} data={data} isLoading={isLoading}>
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">

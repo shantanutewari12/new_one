@@ -11,11 +11,15 @@ import PasswordPreview from "@/components/password-preview";
 import { useGetPatients } from "@/hooks/api";
 import { cn } from "@/lib/utils";
 import DataWrapper from "@/components/data-wrapper";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/react-query/query-keys";
+import { api } from "@/server";
 
 const PAGE_SIZE = 20;
 
 export default function Data() {
     const router = useRouter();
+    const queryClient = useQueryClient();
     const { data, isLoading, isError, refetch, isRefetching } = useGetPatients({ page: 1, limit: 500 });
     const [searchValue, setSearchValue] = useState("");
     const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -85,6 +89,17 @@ export default function Data() {
                             {visiblePatients.map((details) => (
                                 <TableRow
                                     key={details.PersonID}
+                                    onMouseEnter={() => {
+                                        queryClient.prefetchQuery({
+                                            queryKey: queryKeys.patients.getPatient(details.patient_id),
+                                            queryFn: () => api.patients.getPatientById(details.patient_id),
+                                        });
+                                        queryClient.prefetchQuery({
+                                            queryKey: queryKeys.consultations.byPatientId(details.patient_id),
+                                            queryFn: () =>
+                                                api.consultations.getConsultationsByPatientId(details.patient_id),
+                                        });
+                                    }}
                                     onClick={() => router.push(`/admin/patients/${details.patient_id}`)}
                                     className="cursor-pointer group"
                                 >
