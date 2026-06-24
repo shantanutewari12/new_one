@@ -17,6 +17,67 @@ import { api } from "@/server";
 
 const PAGE_SIZE = 20;
 
+interface PatientRowProps {
+    details: NonNullable<ReturnType<typeof useGetPatients>["data"]>["Patients"][number];
+    router: ReturnType<typeof useRouter>;
+    queryClient: ReturnType<typeof useQueryClient>;
+}
+
+function PatientRow({ details, router, queryClient }: PatientRowProps) {
+    const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+    const handleMouseEnter = () => {
+        timeoutRef.current = setTimeout(() => {
+            queryClient.prefetchQuery({
+                queryKey: queryKeys.patients.getPatient(details.patient_id),
+                queryFn: () => api.patients.getPatientById(details.patient_id),
+            });
+            queryClient.prefetchQuery({
+                queryKey: queryKeys.consultations.byPatientId(details.patient_id),
+                queryFn: () => api.consultations.getConsultationsByPatientId(details.patient_id),
+            });
+        }, 150);
+    };
+
+    const handleMouseLeave = () => {
+        if (timeoutRef.current) {
+            clearTimeout(timeoutRef.current);
+            timeoutRef.current = null;
+        }
+    };
+
+    useEffect(() => {
+        return () => {
+            if (timeoutRef.current) {
+                clearTimeout(timeoutRef.current);
+            }
+        };
+    }, []);
+
+    return (
+        <TableRow
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+            onClick={() => router.push(`/admin/patients/${details.patient_id}`)}
+            className="cursor-pointer group"
+        >
+            <TableCell>{details.patient_id}</TableCell>
+            <TableCell>
+                <span className="font-semibold text-primary group-hover:underline underline-offset-4">
+                    {details.FullName}
+                </span>
+            </TableCell>
+            <TableCell>{details.Age}</TableCell>
+            <TableCell>{details.Gender}</TableCell>
+            <TableCell>{details.PhoneNumber}</TableCell>
+            <TableCell>{details.username}</TableCell>
+            <TableCell className="py-2">
+                <PasswordPreview password={details.password} />
+            </TableCell>
+        </TableRow>
+    );
+}
+
 export default function Data() {
     const router = useRouter();
     const queryClient = useQueryClient();
@@ -87,36 +148,12 @@ export default function Data() {
                         </TableHeader>
                         <TableBody>
                             {visiblePatients.map((details) => (
-                                <TableRow
+                                <PatientRow
                                     key={details.PersonID}
-                                    onMouseEnter={() => {
-                                        queryClient.prefetchQuery({
-                                            queryKey: queryKeys.patients.getPatient(details.patient_id),
-                                            queryFn: () => api.patients.getPatientById(details.patient_id),
-                                        });
-                                        queryClient.prefetchQuery({
-                                            queryKey: queryKeys.consultations.byPatientId(details.patient_id),
-                                            queryFn: () =>
-                                                api.consultations.getConsultationsByPatientId(details.patient_id),
-                                        });
-                                    }}
-                                    onClick={() => router.push(`/admin/patients/${details.patient_id}`)}
-                                    className="cursor-pointer group"
-                                >
-                                    <TableCell>{details.patient_id}</TableCell>
-                                    <TableCell>
-                                        <span className="font-semibold text-primary group-hover:underline underline-offset-4">
-                                            {details.FullName}
-                                        </span>
-                                    </TableCell>
-                                    <TableCell>{details.Age}</TableCell>
-                                    <TableCell>{details.Gender}</TableCell>
-                                    <TableCell>{details.PhoneNumber}</TableCell>
-                                    <TableCell>{details.username}</TableCell>
-                                    <TableCell className="py-2">
-                                        <PasswordPreview password={details.password} />
-                                    </TableCell>
-                                </TableRow>
+                                    details={details}
+                                    router={router}
+                                    queryClient={queryClient}
+                                />
                             ))}
                         </TableBody>
                     </Table>
