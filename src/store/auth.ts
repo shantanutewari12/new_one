@@ -1,4 +1,4 @@
-import { handleLogout } from "@/server/actions";
+import { signOut } from "next-auth/react";
 import { create } from "zustand";
 
 interface AuthState {
@@ -16,8 +16,8 @@ const useAuthStore = create<AuthState>()((set) => ({
     openLogoutConfirm: () => set({ isLogoutConfirmOpen: true }),
     closeLogoutConfirm: () => set({ isLogoutConfirmOpen: false }),
     logout: async () => {
-        await handleLogout();
         set({ isLogoutConfirmOpen: false });
+        await signOut({ redirectTo: "/auth/login" });
     },
 }));
 

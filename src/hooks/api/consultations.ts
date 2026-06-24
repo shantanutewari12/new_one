@@ -1,6 +1,6 @@
 import { queryKeys } from "@/lib/react-query/query-keys";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/server";
+import { api, type ApiResponse } from "@/server";
 
 export const useGetConsultationsByPatientId = (patientId?: number) => {
     return useQuery({
@@ -48,9 +48,20 @@ export const useGetConsultationsByDoctorId = (doctorId: number) => {
 };
 
 export const useGetConsultationById = (consultationId: number) => {
+    const queryClient = useQueryClient();
     return useQuery({
         queryKey: queryKeys.consultations.byId(consultationId),
         queryFn: () => api.consultations.getConsultationById(consultationId),
         enabled: !!consultationId,
+        initialData: () => {
+            const cachedQueries = queryClient.getQueriesData<ApiResponse["consultations"]["getAll"]>({
+                queryKey: queryKeys.consultations.all,
+            });
+            for (const [, cachedData] of cachedQueries) {
+                const consultation = cachedData?.find((c) => c.id === consultationId);
+                if (consultation) return consultation;
+            }
+            return undefined;
+        },
     });
 };
