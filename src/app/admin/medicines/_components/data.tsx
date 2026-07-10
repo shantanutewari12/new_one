@@ -4,7 +4,7 @@ import SearchFilter from "@/components/search-filter";
 import { Button } from "@/components/ui/button";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { RefreshCcw, Package, Hash, Calendar, Clock } from "lucide-react";
+import { RefreshCcw, Package, Hash, Calendar, Clock, DollarSign, Building2 } from "lucide-react";
 import { useState } from "react";
 import CreateMedicine from "./create-medicine";
 import { cn } from "@/lib/utils";
@@ -40,17 +40,20 @@ export default function Data() {
     const [searchValue, setSearchValue] = useState("");
     const [selectedMedicine, setSelectedMedicine] = useState<MedicineDetails | null>(null);
     const queryClient = useQueryClient();
-    const { data, isLoading, isError, refetch, isRefetching } = useGetAllMedicines();
+    const { data, isLoading, isError, isRefetching } = useGetAllMedicines();
 
     const medicines = data ?? [];
 
-    const filteredMedicines = [...medicines]
+    const filteredMedicines = [
+        // deduplicate by medicine_id — guards against backend sending duplicate rows
+        ...new Map(medicines.map((m) => [m.medicine_id, m])).values(),
+    ]
         .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
         .filter((medicine) => medicine.name.toLowerCase().includes(searchValue.toLowerCase()));
 
     const handleRefresh = async () => {
+        // invalidateQueries already triggers a refetch — calling refetch() too caused a double-fetch
         await queryClient.invalidateQueries({ queryKey: queryKeys.medicines.all });
-        refetch();
     };
 
     return (
@@ -71,16 +74,20 @@ export default function Data() {
                 <DataWrapper isError={isError} data={filteredMedicines} isLoading={isLoading}>
                     <Table className="table-fixed w-full">
                         <colgroup>
-                            <col className="w-[35%]" />
-                            <col className="w-[25%]" />
+                            <col className="w-[30%]" />
                             <col className="w-[20%]" />
+                            <col className="w-[15%]" />
+                            {/* added available_quantity column */}
                             <col className="w-[20%]" />
+                            <col className="w-[15%]" />
                         </colgroup>
                         <TableHeader>
                             <TableRow>
                                 <TableHead className="truncate">Medicine Name</TableHead>
                                 <TableHead className="truncate">Type</TableHead>
                                 <TableHead className="truncate">Unit</TableHead>
+                                {/* added available_quantity header */}
+                                <TableHead className="truncate">Qty Available</TableHead>
                                 <TableHead className="truncate">Image</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -98,6 +105,10 @@ export default function Data() {
                                     </TableCell>
                                     <TableCell className="capitalize truncate max-w-0">{medicine.type}</TableCell>
                                     <TableCell className="uppercase truncate max-w-0">{medicine.unit ?? "—"}</TableCell>
+                                    {/* added available_quantity cell */}
+                                    <TableCell className="truncate max-w-0">
+                                        {medicine.available_quantity ?? "—"}
+                                    </TableCell>
                                     <TableCell>
                                         {medicine.Image ? (
                                             // eslint-disable-next-line @next/next/no-img-element
@@ -178,6 +189,22 @@ export default function Data() {
                                         icon={Package}
                                         label="Medicine ID"
                                         value={`#${selectedMedicine.medicine_id}`}
+                                    />
+                                    {/* added price: convert string to number for display */}
+                                    <DetailItem
+                                        icon={DollarSign}
+                                        label="Price"
+                                        value={
+                                            selectedMedicine.price != null
+                                                ? `₹${parseFloat(selectedMedicine.price).toFixed(2)}`
+                                                : null
+                                        }
+                                    />
+                                    {/* added manufacturer */}
+                                    <DetailItem
+                                        icon={Building2}
+                                        label="Manufacturer"
+                                        value={selectedMedicine.manufacturer}
                                     />
                                     <DetailItem
                                         icon={Calendar}
