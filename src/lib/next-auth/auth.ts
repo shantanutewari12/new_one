@@ -10,6 +10,21 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     providers: [
         Credentials({
             async authorize(credentials) {
+                if (credentials?.serializedUser) {
+                    try {
+                        const response = JSON.parse(credentials.serializedUser as string);
+                        return {
+                            id: response.personDetails.PersonID.toString(),
+                            email: response.personDetails.Email,
+                            name: response.personDetails.FullName,
+                            details: response.personDetails,
+                            doctorId: response.ID?.doctor_id,
+                        };
+                    } catch (e) {
+                        console.error("Failed to parse serializedUser", e);
+                    }
+                }
+
                 const validatedFields = LoginSchema.safeParse(credentials);
 
                 if (!validatedFields.success) throw new CredentialsSignin("Invalid credentials");

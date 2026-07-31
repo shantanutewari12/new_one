@@ -14,6 +14,9 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { Loader2 } from "lucide-react";
+import { UserRole } from "@/server";
+
 const LoginSchema = z.object({
     username: z.string().min(1),
     password: z.string().min(1),
@@ -39,9 +42,15 @@ export default function LoginPage() {
             onError: (error) => {
                 toast.error(error?.message?.split(" Read more")?.[0] || "Something went wrong");
             },
-            onSuccess: () => {
+            onSuccess: (data) => {
                 toast.success("Login successful");
-                router.replace("/");
+                if (data?.role === UserRole.ADMIN) {
+                    router.replace("/admin/patients");
+                } else if (data?.role === UserRole.DOCTOR) {
+                    router.replace("/consultations");
+                } else {
+                    router.replace("/");
+                }
             },
         });
     }
@@ -105,9 +114,10 @@ export default function LoginPage() {
                                 <Button
                                     disabled={isPending}
                                     type="submit"
-                                    className="w-full bg-[#307BC4] hover:bg-[#769cc2]"
+                                    className="w-full bg-[#307BC4] hover:bg-[#769cc2] flex items-center justify-center gap-2 cursor-pointer"
                                 >
-                                    Login
+                                    {isPending && <Loader2 className="animate-spin size-4" />}
+                                    {isPending ? "Logging in..." : "Login"}
                                 </Button>
 
                                 <div className="flex items-center justify-center">

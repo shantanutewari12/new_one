@@ -9,12 +9,77 @@ import { useGetConsultationsByDoctorId } from "@/hooks/api";
 import { cn } from "@/lib/utils";
 import { RefreshCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/react-query/query-keys";
+import { api } from "@/server";
 import { formatDate, formatTime } from "@/lib/date-utils";
 
 const PAGE_SIZE = 20;
 
+interface ConsultationRowProps {
+    details: NonNullable<ReturnType<typeof useGetConsultationsByDoctorId>["data"]>[number];
+    router: ReturnType<typeof useRouter>;
+    queryClient: ReturnType<typeof useQueryClient>;
+}
+
+function ConsultationRow({ details, router, queryClient }: ConsultationRowProps) {
+    const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+    const handleMouseEnter = () => {
+        timeoutRef.current = setTimeout(() => {
+            queryClient.prefetchQuery({
+                queryKey: queryKeys.consultations.byId(details.id),
+                queryFn: () => api.consultations.getConsultationById(details.id),
+            });
+            queryClient.prefetchQuery({
+                queryKey: queryKeys.events.byPatientId(details.patient_id),
+                queryFn: () => api.events.getEventsByPatientId(details.patient_id),
+            });
+            queryClient.prefetchQuery({
+                queryKey: queryKeys.consultations.byPatientId(details.patient_id),
+                queryFn: () => api.consultations.getConsultationsByPatientId(details.patient_id),
+            });
+        }, 150);
+    };
+
+    const handleMouseLeave = () => {
+        if (timeoutRef.current) {
+            clearTimeout(timeoutRef.current);
+            timeoutRef.current = null;
+        }
+    };
+
+    useEffect(() => {
+        return () => {
+            if (timeoutRef.current) {
+                clearTimeout(timeoutRef.current);
+            }
+        };
+    }, []);
+
+    return (
+        <TableRow
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+            onClick={() => router.push(`/consultations/${details.id}`)}
+            className="cursor-pointer group"
+        >
+            <TableCell>{details.patient_id}</TableCell>
+            <TableCell>
+                <span className="font-semibold text-primary group-hover:underline underline-offset-4">
+                    {details.full_name}
+                </span>
+            </TableCell>
+            <TableCell>{formatDate(details.Date)}</TableCell>
+            <TableCell>{formatTime(details.Time)}</TableCell>
+            <TableCell>{details.condition_description}</TableCell>
+        </TableRow>
+    );
+}
+
 export default function Data({ doctorId }: { doctorId: number }) {
     const router = useRouter();
+    const queryClient = useQueryClient();
     const { data: consultations, isLoading, isError, refetch, isRefetching } = useGetConsultationsByDoctorId(doctorId);
     const [searchValue, setSearchValue] = useState("");
     const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -74,7 +139,13 @@ export default function Data({ doctorId }: { doctorId: number }) {
             </div>
 
             <div className="mt-6">
-                <DataWrapper isError={isError} data={consultations} isLoading={isLoading}>
+                <DataWrapper
+                    isError={isError}
+                    data={consultations}
+                    isLoading={isLoading}
+                    noDataText="Consultation is not created yet"
+                    errorText="Consultation is not created yet"
+                >
                     <Table>
                         <TableHeader>
                             <TableRow>
@@ -87,21 +158,12 @@ export default function Data({ doctorId }: { doctorId: number }) {
                         </TableHeader>
                         <TableBody>
                             {visibleConsultations.map((details) => (
-                                <TableRow
+                                <ConsultationRow
                                     key={details.id}
-                                    onClick={() => router.push(`/consultations/${details.id}`)}
-                                    className="cursor-pointer group"
-                                >
-                                    <TableCell>{details.patient_id}</TableCell>
-                                    <TableCell>
-                                        <span className="font-semibold text-primary group-hover:underline underline-offset-4">
-                                            {details.full_name}
-                                        </span>
-                                    </TableCell>
-                                    <TableCell>{formatDate(details.Date)}</TableCell>
-                                    <TableCell>{formatTime(details.Time)}</TableCell>
-                                    <TableCell>{details.condition_description}</TableCell>
-                                </TableRow>
+                                    details={details}
+                                    router={router}
+                                    queryClient={queryClient}
+                                />
                             ))}
                         </TableBody>
                     </Table>

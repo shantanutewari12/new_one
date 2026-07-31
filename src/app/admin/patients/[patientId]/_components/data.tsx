@@ -30,7 +30,7 @@ export default function Data({ patientId }: { patientId: number }) {
                 </Link>
             </div>
             <DataWrapper data={data} isLoading={isLoading} isError={isError}>
-                <div className="flex-1 p-4 sm:p-6 sm:px-4 flex flex-col gap-6">
+                <div className="flex-1 p-4 sm:p-6 sm:px-4 flex flex-col gap-6 animate-fade-in-up">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-3">
                             <div className="size-14 sm:size-16 bg-muted text-muted-foreground/80 dark:text-muted-foreground rounded-full flex items-center justify-center shrink-0">
